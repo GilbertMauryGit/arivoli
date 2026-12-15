@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
 
       - name: Vérifier le JavaScript
-        run: node --check assets/cohorte.js
+        run: node --check assets/cohorte.js && node --check assets/insights.js
 
       - name: Vérifier la configuration SFTP
         id: config
@@ -104,13 +104,23 @@ jobs:
           put assets/cohorte.js assets/.cohorte.js.upload
           rename assets/.cohorte.js.upload assets/cohorte.js
           -mkdir en
+          -mkdir zh
+          -mkdir insights
+          -mkdir en/insights
+          -mkdir zh/insights
+          put assets/insights.css assets/.insights.css.upload
+          rename assets/.insights.css.upload assets/insights.css
+          put assets/insights.js assets/.insights.js.upload
+          rename assets/.insights.js.upload assets/insights.js
+          put insights/*.html insights/
+          put en/insights/*.html en/insights/
+          put zh/insights/*.html zh/insights/
           put en/index.html en/.index.html.upload
           rename en/.index.html.upload en/index.html
           put en/priorites.html en/.priorites.html.upload
           rename en/.priorites.html.upload en/priorites.html
           put en/gilbert-maury.html en/.gilbert-maury.html.upload
           rename en/.gilbert-maury.html.upload en/gilbert-maury.html
-          -mkdir zh
           put zh/index.html zh/.index.html.upload
           rename zh/.index.html.upload zh/index.html
           put zh/priorites.html zh/.priorites.html.upload
@@ -134,7 +144,7 @@ jobs:
       - name: Vérifier le site publié
         if: steps.config.outputs.ready == 'true'
         run: |
-          for page in planning/assets/* planning/index.html demo/index.html index.html priorites.html gilbert-maury.html {en,zh}/{index,priorites,gilbert-maury}.html assets/cohorte.js assets/editorial.css robots.txt sitemap.xml; do
+          for page in planning/assets/* planning/index.html demo/index.html index.html priorites.html gilbert-maury.html {en,zh}/{index,priorites,gilbert-maury}.html assets/cohorte.js assets/editorial.css assets/insights.{css,js} insights/*.html {en,zh}/insights/*.html robots.txt sitemap.xml; do
             public_path="$page"
             public_path="${page%index.html}"
             curl --location --fail --silent --show-error --max-time 25 "https://arivoli.fr/$public_path?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/live.html"

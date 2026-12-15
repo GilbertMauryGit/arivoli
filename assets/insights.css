@@ -1,0 +1,36 @@
+.bar nav:first-of-type{gap:clamp(.7rem,2vw,1.8rem)}
+.ins{overflow-wrap:anywhere}
+.ins h1{font-size:clamp(2.35rem,5.25vw,5.3rem);max-width:25ch}
+.ins h2{font-size:clamp(1.85rem,3.55vw,3.15rem);line-height:1.1}
+.ins .hero .intro{padding-block:clamp(2.65rem,5vw,5rem)}
+.ins .hero .lead{max-width:68ch}
+.ins .hero .label a{color:inherit}
+.ins .label+time{display:block;margin-top:.5rem}
+.ins .reading{width:min(90%,760px);margin-inline:auto;padding-block:2.6rem}
+.ins .reading p,.ins details p,.ins .story p{margin-block:1rem}
+.ins .reading h2{margin-top:2rem}
+.ins .reading h2:first-child,.ins .reading aside h2{margin-top:.7rem}
+.ins .reading aside{padding:clamp(1rem,3vw,2rem);background:#f4e7d8;border-left:4px solid #b26136;margin:2.4rem 0}
+.ins .reading aside p:last-child{margin-bottom:0}
+.ins .story{display:grid;grid-template-columns:3rem minmax(0,1.05fr) minmax(0,1fr);align-items:baseline;gap:2rem;border-top:1px solid #490e6040;padding-block:1.15rem}
+.ins .story h3{font-size:clamp(1.25rem,2vw,1.65rem);color:var(--purple)}
+.ins .story p{margin:0}
+.ins .num{font:italic 1.8rem Georgia,serif;color:#90441e}
+.ins .list{margin-top:2rem}
+.ins details{border-top:1px solid #490e6040;padding:1.25rem 0}
+.ins summary{cursor:pointer;font-size:1.12rem;font-weight:650;color:var(--purple)}
+.ins details p{max-width:75ch}
+.ins details a{display:inline-block;margin:0 1.25rem .4rem 0}
+.ins .reading .button,.ins .tint .button,.ins .section .button,.ins-home .button{background:var(--purple);color:white;border:0;font:inherit;font-weight:650;cursor:pointer}
+.ins .button[hidden]{display:none}
+.ins select,.ins textarea{display:block;margin:.65rem 0 1.3rem;width:100%;font:inherit;background:#fff;color:inherit;padding:.9rem;border:1px solid #74547a;border-radius:.3rem}
+.ins select{white-space:normal}
+.ins textarea{resize:vertical;min-height:17rem;line-height:1.55}
+.ins label{font-weight:bold}
+.ins #status{min-height:1.6em;color:var(--purple);font-weight:600}
+.ins :is(select,textarea,summary,button):focus-visible{outline:3px solid #b26136;outline-offset:3px}
+.ins-home h2{max-width:25ch}
+.ins-home p{max-width:64ch}
+@media(max-width:800px){.ins .story{grid-template-columns:2rem 1fr;gap:.45rem 1rem}.ins .story p{grid-column:2}.ins .story h3{margin:0}.bar nav:first-of-type{gap:.65rem;justify-content:flex-start}.ins .reading{padding-block:1.8rem}.ins .actions,.ins-home .actions{align-items:flex-start;flex-direction:column}}
+@media(max-width:540px){.bar nav:first-of-type{gap:.55rem .85rem}.bar .languages{width:100%}.ins .reading aside{margin:1.6rem 0}.ins .strip{min-width:0}.ins .strip>div{max-width:100%}}
+.ins hr{border:0;border-top:1px solid #490e6040;margin:2.4rem 0 1rem}
