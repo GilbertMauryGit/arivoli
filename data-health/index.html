@@ -32,12 +32,55 @@
       label {display:inline-block;width:69%;margin:1pt 0}
       input,select {width:28%;padding:0;border:0}
     }
-  </style>
+  main{max-width:76rem}h1{font-size:clamp(2rem,4.7vw,3.55rem);letter-spacing:-.045em;max-width:25ch;margin-bottom:.6rem}header,.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a,summary{color:#5934a2;font-weight:650}summary{cursor:pointer}h2{font-size:1.28rem;margin:0 0 .65rem}section,details{margin-top:1rem}section{padding:clamp(1rem,3vw,1.8rem)}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.box,.metric{padding:1rem;background:#f6f5fa;border-radius:.85rem;min-width:0}.box label,.three label{margin:0;font-size:.9rem}.box label{display:block;margin:.4rem 0}.box input,.three input,select{margin-top:.4rem;background:white;font-size:.9rem;border:1px solid #bfb9d2;border-radius:.5rem}.box input{padding:.5rem}.primary{color:white;background:#5830a4;border-color:#5830a4}section,#audit,select{overflow-wrap:anywhere;min-width:0}.metric b{display:block;font-size:1.75rem;color:#452190}.metric small{display:block}.legacy{padding:1rem}#lines article{padding:.9rem 0;border-bottom:1px solid #e1ddec}#lines p{margin:.35rem 0}.bad{color:#98233a}.warn{color:#845100}.good{color:#006550}nav{align-items:center}button:disabled{opacity:.55}#patternHint{font-family:monospace}#summary li{margin:.5rem 0}#audit input{min-width:0} @media(max-width:800px){.three{grid-template-columns:1fr}main{padding:1rem}}</style>
 </head>
 <body>
   <main>
-    <header>Arivoli &nbsp; / &nbsp; Data Health</header>
-    <h1>Puis-je comparer la marge de mes campagnes avec les données disponibles ?</h1>
+    <header><a href="/">← Arivoli</a><span>Data Health</span></header>
+<h1>Vos campagnes sont-elles reconnaissables dans GA4 ?</h1>
+<p>Retrouvez les écarts entre les UTM de vos visites et les noms de vos campagnes, groupes et annonces. Utilisez des exports de la même période et du même périmètre, sans données personnelles.</p>
+<div id="audit">
+<nav><button class="primary" id="sample">Essayer un exemple fictif</button><button id="empty">Effacer les imports</button></nav>
+<section><h2>01 · Importer vos exports</h2>
+<p>Commencez par GA4 ou une régie. Ajoutez les autres fichiers pour les rapprocher. Traitement dans cet onglet, sans envoi ni sauvegarde.</p>
+<div class="three" id="uploads"></div>
+<details><summary>Quelles colonnes exporter ?</summary>
+<p><b>GA4</b> — Privilégiez la source et le support manuels de la session, la campagne manuelle, le terme manuel (cible), le contenu d’annonce manuel (message) et l’ID de campagne. Une page de destination avec sa chaîne de requête peut aussi fournir les UTM. Les dimensions de session standard peuvent provenir du marquage automatique. Elles ne prouvent pas la présence d’UTM.</p>
+<p><b>Google Ads</b> — Campagne, groupe d’annonces, annonce et ID de campagne. <b>Meta</b> — Nom de la campagne, nom de l’ensemble de publicités, nom de la publicité et ID de campagne. Exportez au niveau annonce. Gardez les identifiants en texte.</p>
+<p>CSV ou TSV (virgule, tabulation ou point-virgule, 5 Mio), XLSX simple (une feuille, valeurs seules, 512 Kio compressés et 2 Mio décompressés). Jusqu’à 5 000 lignes par fichier. Une ligne par combinaison de noms suffit. Retirez les totaux et filtrez les campagnes payantes. Vérifiez les colonnes détectées sous chaque import.</p></details></section>
+<section><h2>02 · Vérifier la convention</h2>
+<p id="patternHint">Exemple — conversion_FR_soin_serum_2026-01</p>
+<p>Exemple de campagne — <b>conversion_FR_soin_serum_2026-01</b>. Par défaut, la cible se lit dans utm_term et le groupe, le message dans utm_content et l’annonce.</p><details><summary>Adapter la structure, les valeurs et les sources</summary>
+<p>Utilisez les clés funnel, marche, categorie, produit, date, cible, message et libre, séparées par des virgules. Le dernier champ texte peut contenir le séparateur. Modifiez le modèle si vous utilisez seulement le marché ou la catégorie. Un champ « libre » est ignoré.</p>
+<div class="three">
+<label>Séparateur des noms<input id="sep" value="_" maxlength="3"></label>
+<label>Campagne et utm_campaign<input id="schema" value="funnel,marche,categorie,produit,date"></label>
+<label>Groupe / ad set<input id="groupSchema" value="cible"></label>
+<label>Annonce / ad name<input id="adSchema" value="message"></label>
+<label>Paramètre URL du terme<input id="termParam" value="utm_term"></label><label>Paramètre URL du contenu<input id="contentParam" value="utm_content"></label><label>Champ terme<input id="termSchema" value="cible"></label>
+<label>Champ contenu<input id="contentSchema" value="message"></label>
+<label>Étapes du funnel<input id="funnelList" value="aw,awareness,notoriete,tofu,consideration,mofu,trafic,traffic,conversion,conv,bofu,acquisition,activation,retention,retargeting,prospection,sales,vente"></label>
+<label>Marchés<input id="marketList" value="FR,UK,GB,US,USA,CA,JP,DE,IT,ES,BE,CH,CN,EU,EUR,NL,AU,FRANCE,GLOBAL"></label>
+<label>Catégories admises<input id="categoryList" value="" placeholder="Texte libre par défaut"></label>
+<label>Types de produits admis<input id="productList" value="" placeholder="Texte libre par défaut"></label>
+<label>Sources Google Ads<input id="googleList" value="google,googleads,google_ads,adwords"></label>
+<label>Supports Google Ads<input id="googleMedium" value="cpc,ppc,paid_search,paidsearch,display,cpm,video,paid_shopping,cpa"></label>
+<label>Sources Meta<input id="metaList" value="meta,facebook,instagram,fb,ig,an,messenger"></label>
+<label>Supports Meta<input id="metaMedium" value="paid_social,paidsocial,social_paid,cpc,cpm,paid"></label>
+</div><p>Listes séparées par des virgules. Date attendue au format AAAAMM, AAAAMMJJ, AAAA-MM ou AAAA-MM-JJ. Pour un séparateur « - », privilégiez les dates compactes. Les champs libres attestent la présence d’un libellé, pas sa pertinence métier.</p></details></section>
+<section id="report" aria-live="polite"><h2>03 · Diagnostic</h2><div id="summary"></div></section>
+<section id="review" hidden><div class="top"><h2>Contrôles par ligne</h2><button id="save">Exporter tout le diagnostic CSV</button></div>
+<div class="three"><label>Fichier<select id="origin"><option value="">Tous les fichiers</option><option>GA4</option><option>Google Ads</option><option>Meta</option></select></label>
+<label>État<select id="filter"><option value="">Tous les états</option><option>À corriger</option><option>À vérifier</option><option>Conforme</option></select></label>
+<label>Rechercher<input id="search" type="search" placeholder="Campagne, marché, anomalie…"></label></div>
+<div id="lines"></div><nav><button id="prev">Précédent</button><span id="counter"></span><button id="next">Suivant</button></nav></section>
+<section><details><summary>Comment les rapprochements sont-ils validés ?</summary>
+<p>Les contrôles portent sur les lignes et les noms, sans pondération par dépense ou visites. Le rapport compare les valeurs après harmonisation de la casse et des espaces. Une variante reste signalée. Il contrôle les couples source/support selon les listes et recherche les variantes au sein de chaque campagne.</p>
+<p>La source détermine la régie. Le rapprochement utilise d’abord l’ID de campagne s’il est disponible des deux côtés, sinon le nom complet. La cible et le message permettent de distinguer les groupes et annonces dans la campagne. Les lignes identiques sur les dimensions comparées sont regroupées. Une correspondance de noms ne prouve ni une attribution ni une identité d’annonce unique.</p>
+<p>Un nom absent de GA4 peut simplement correspondre à une annonce sans visite sur la période. Les autres sources, le trafic organique et les dimensions indisponibles demandent une vérification du périmètre.</p></details>
+<p><a href="https://www.linkedin.com/in/gilbertmaury/" rel="noopener noreferrer" target="_blank">Revoir ma nomenclature avec Gilbert →</a></p></section>
+</div>
+<details class="legacy"><summary>Autre diagnostic · Puis-je comparer la marge de mes campagnes ?</summary>
     <section aria-label="Hypothèses">
       <div id="mode" role="status">Démonstration fictive</div>
       <p>Utilisez le même marché et la même période pour les deux montants. Si le montant couvert est inconnu, laissez la case vide.</p>
@@ -62,7 +105,7 @@
     <section><h2>Comparabilité des marges</h2><p id="result" aria-live="polite"></p></section>
     <section id="discussion" hidden><h2>Contrôles à rejouer</h2><p id="actions" style="white-space:pre-line"></p>
       <a href="https://www.linkedin.com/in/gilbertmaury/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Examiner mes données avec Gilbert</a></section>
-    <footer> Les valeurs restent dans cet onglet, sans envoi ni sauvegarde.</footer>
+    </details><footer> Les valeurs restent dans cet onglet, sans envoi ni sauvegarde.</footer>
   </main>
   <script>
     const fields = document.querySelectorAll('[data-demo]');
@@ -218,7 +261,7 @@ function parseCsv(text,ids) {
   return readAggregate(rows,ids);
 }
 // Limited OOXML profile: a single unencrypted worksheet, two rows of scalar cells.
-async function workbookRows(buffer) {
+async function workbookRows(buffer,multi=false) {
   const bytes=new Uint8Array(buffer), view=new DataView(buffer);
   const reject=()=>{throw Error('Classeur XLSX non pris en charge.');};
   if(bytes.length>524288) throw Error('Classeur limité à 512 Kio.');
@@ -276,14 +319,14 @@ async function workbookRows(buffer) {
   if(elements(sheet,'f').length) throw Error('Cellules calculées refusées. Fournissez des valeurs agrégées.');
   const strings=entries.has('xl/sharedStrings.xml') ? elements(await xml('xl/sharedStrings.xml'),'si').map(s=>elements(s,'t').map(t=>t.textContent).join('')) : [];
   const rows=elements(sheet,'row');
-  if(rows.length!==2) reject();
+  if(multi?rows.length>5100:rows.length!==2) reject();
   return rows.map((r,i)=>{
     const row=[];
     if(Number(r.getAttribute('r'))!==i+1) reject();
     for(const c of elements(r,'c')){
-      const ref=/^([A-Z])([12])$/.exec(c.getAttribute('r'));
+      const ref=/^([A-Z]{1,2})([1-9]\d*)$/.exec(c.getAttribute('r'));
       if(!ref || Number(ref[2])!==i+1) reject();
-      const column=ref[1].charCodeAt(0)-65;
+      const column=[...ref[1]].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0)-1;if(column>499)reject();
       if(row[column]!==undefined) reject();
       const type=c.getAttribute('t') || 'n', raw=elements(c,'v')[0]?.textContent ?? '';
       if(type==='inlineStr') row[column]=elements(c,'t').map(t=>t.textContent).join('');
@@ -339,5 +382,340 @@ picker.onchange=async()=>{
   finally { if(token===revision) picker.value=''; }
 };
 </script>
-</body>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
+const key=v=>norm(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const clean=v=>/^(?:\(?not set\)?|\(none\)|\(other\)|\(direct\)|non defini|\(non défini\)|null|undefined|n\/a|--?|\{\{.*\}\})$/i.test(v.trim())?'':v.trim();
+const names=['GA4','Google Ads','Meta'];
+const fields={source:'Source',medium:'Support',pair:'Source / support',campaign:'Campagne',id:'ID campagne',term:'Terme / cible',content:'Contenu / message',url:'URL avec UTM',group:'Groupe / ensemble',ad:'Annonce / publicité'};
+const aliases={
+source:'utm_source|session manual source|source manuelle de la session|source manuelle de session|manual source|source manuelle|session source|source de la session|source de session|source',
+medium:'utm_medium|session manual medium|support manuel de la session|support manuel de session|manual medium|support manuel|session medium|support de la session|support de session|support|medium',
+pair:'session manual source medium|source support manuel de la session|source support de la session|source/support de la session|session source / medium|session source medium|source de la session support|source support|source medium',
+campaign:'utm_campaign|session manual campaign name|nom de la campagne manuelle de la session|nom de campagne manuelle de la session|nom de la campagne de la session|campagne manuelle de la session|manual campaign name|session campaign|campagne de la session|campagne de session|nom de la campagne|nom de campagne|campaign name|campaign|campagne',
+id:'utm_id|session manual campaign id|id de campagne manuelle de la session|session campaign id|id de campagne de la session|id de la campagne|id de campagne|campaign id|identifiant de la campagne',
+term:'utm_term|session manual term|terme manuel de la session|terme manuel de session|manual term|terme manuel|term|cible|audience',
+content:'utm_content|session manual ad content|contenu annonce manuelle de la session|contenu d’annonce manuelle de la session|contenu de la création manuelle de la session|contenu d’annonce manuel de la session|contenu de l’annonce manuelle de la session|contenu de l’annonce manuel de la session|manual ad content|ad content|contenu annonce|message|creative',
+url:'page location|emplacement de la page|landing page + query string|page de destination + chaîne de requête|page de destination et chaîne de requête|landing page|page de destination|url',
+group:'ad group|ad group name|groupe d’annonce|groupe d’annonces|nom du groupe d’annonces|ad set name|ad set|ensemble de publicités|nom de l’ensemble de publicités|nom de l’ensemble de pubs|ensemble de pubs|adset',
+ad:'ad name|nom de la publicité|nom de la pub|nom de l’annonce|annonce|publicité|ad|nom de l’élément|ad title|headline|titre 1'
+};
+const keys=i=>i?['campaign','id','group','ad']:['source','medium','pair','campaign','id','term','content','url'];
+function mapping(h,i){
+ const cols=h.map(key);
+ return Object.fromEntries(keys(i).map(k=>[k,aliases[k].split('|').map(v=>cols.indexOf(key(v))).find(x=>x>=0)??-1]));
+}
+function csv(s,d){
+ const rows=[];let r=[],v='',q=false;
+ for(let j=0;j<=s.length;j++){
+  const c=s[j]??'\n';
+  if(c==='"'&&(q||!v)){if(q&&s[j+1]==='"'){v+='"';j++}else q=!q}
+  else if(!q&&(c===d||c==='\n'||c==='\r')){
+   r.push(v.trim());v='';
+   if(r.length>500)throw Error('Plus de 500 colonnes.');
+   if(c!==d){if(r.some(Boolean))rows.push(r);r=[];if(rows.length>5100)throw Error('Trop de lignes.')}
+  }else v+=c;
+ }
+ if(q)throw Error('Guillemets non fermés.');
+ return rows;
+}
+function prepare(data,i){
+ let best=null,score=-1;
+ for(const d of Array.isArray(data)?[null]:['\t',';',',']){
+  let rows;try{rows=d?csv(data,d):data}catch{continue}
+  rows.slice(0,40).forEach((h,n)=>{
+   if(!h.length||h[0]?.startsWith('#')||h.length>500)return;
+   const map=mapping(h,i),rank=Object.values(map).filter(a=>a>=0).length*1000+Math.min(50,h.length);
+   if(rank>score){best={h,map,rows,n};score=rank}
+  });
+ }
+ if(!best||best.n===best.rows.length-1)throw Error('Entête ou lignes introuvables. Vérifiez le format et la taille.');
+ const {h,map,rows,n}=best;
+ const body=rows.slice(n+1).map((cells,j)=>({cells,num:n+j+2})).filter(({cells})=>cells.some(Boolean)&&!/^#|^total(?:\s*:| général$|$)|^grand total$/i.test(cells[0]||''));
+ if(!body.length||body.length>5000)throw Error('Fournissez entre 1 et 5 000 lignes hors totaux.');
+ if(body.some(x=>x.cells.length>h.length))throw Error('Colonnes décalées. Vérifiez les séparateurs et l’entête.');
+ return {h,map,body};
+}
+async function readFile(file,i){
+ if(/\.xlsx$/i.test(file.name))return prepare(await workbookRows(await file.arrayBuffer(),true),i);
+ if(!/\.(csv|tsv|txt)$/i.test(file.name)||file.size>5242880)throw Error('Utilisez un CSV ou TSV de 5 Mio maximum.');
+ const a=new Uint8Array(await file.arrayBuffer());
+ const enc=a[0]===255||a[1]===0?'utf-16le':a[0]===254?'utf-16be':'utf-8';
+ let s;try{s=new TextDecoder(enc,{fatal:true}).decode(a)}catch{s=new TextDecoder('windows-1252').decode(a)}
+ return prepare(s,i);
+}
+const dict={funnel:'funnel',marche:'marché',categorie:'catégorie',produit:'produit',date:'date',cible:'cible',message:'message',libre:'libre'};
+const splitList=s=>s.split(',').map(norm).filter(Boolean);
+function config(){
+ const sep=$('sep').value;
+ if(!sep)throw Error('Indiquez le séparateur de vos noms.');
+ const models={};
+ for(const [k,id] of Object.entries({campaign:'schema',group:'groupSchema',ad:'adSchema',term:'termSchema',content:'contentSchema'})){
+ const a=splitList($(id).value).map(key);
+ if(!a.length||a.some((x,j)=>!Object.hasOwn(dict,x)||(x!=='libre'&&a.indexOf(x)!==j)))throw Error('Vérifiez les clés de '+fields[k]+'.');
+ models[k]=a;
+ }
+ const c=models.campaign;
+ if(!['funnel','produit','date'].every(x=>c.includes(x))||!c.some(x=>['marche','categorie'].includes(x)))throw Error('Prévoyez funnel, produit, date et marché ou catégorie dans la campagne.');
+ for(const side of [['group','ad'],['term','content']]){
+ const all=side.flatMap(k=>models[k]);
+ if(!['cible','message'].every(x=>all.includes(x)))throw Error('Prévoyez cible et message dans chaque paire de champs.');
+ }
+ const lists={};
+ for(const [k,id] of Object.entries({funnel:'funnelList',marche:'marketList',categorie:'categoryList',produit:'productList',1:'googleList',2:'metaList',m1:'googleMedium',m2:'metaMedium'}))lists[k]=splitList($(id).value);
+ if(lists[1].some(v=>lists[2].includes(v)))throw Error('Une source est associée aux deux régies.');
+ const tags=['termParam','contentParam'].map(k=>$(k).value.trim());
+ if(tags.some(t=>!/^utm_[a-z0-9_]+$/i.test(t))||new Set([...tags,'utm_source','utm_medium','utm_campaign','utm_id']).size!==6)throw Error('Indiquez deux paramètres UTM distincts pour le terme et le contenu.');
+ return {sep,models,lists};
+}
+function dateOK(s){
+ const m=/^(\d{4})(-?)(\d{2})(?:\2(\d{2}))?$/.exec(s);
+ if(!m)return false;
+ const d=new Date(Date.UTC(+m[1],+m[3]-1,+(m[4]||1)));
+ return d.getUTCMonth()===+m[3]-1&&d.getUTCFullYear()===+m[1];
+}
+function inspect(file,i,cfg){
+ const {sep,models,lists}=cfg;
+ return file.body.map(({cells,num})=>{
+ const x={i,num,errors:[],warnings:[],dim:{},match:'',layout:''};
+ const err=m=>x.errors.push(m),warn=m=>x.warnings.push(m);
+ const mapped=k=>file.map[k]>=0;
+ for(const k of keys(i))x[k]=clean(cells[file.map[k]]||'');
+ if(!i){
+ const pair=x.pair.split(/\s*\/\s*/);
+ if(pair.length===2){for(const [j,k] of ['source','medium'].entries()){
+ if(x[k]&&norm(x[k])!==norm(pair[j])){warn('Contradiction avec source / support');x.conflict=true}
+ x[k] ||= clean(pair[j]);}}
+ const query=new URLSearchParams(x.url.includes('?')?x.url.split('?').slice(1).join('?').split('#')[0]:'');
+ x.manual=true;
+ for(const k of ['source','medium','campaign','term','content','id']){
+ const tag=k==='term'||k==='content'?$(k+'Param').value.trim():'utm_'+k, values=query.getAll(tag),v=clean(values[0]||'');
+ if(values.length>1){err(tag+' répété');x.conflict=true}
+ if(v&&x[k]&&norm(v)!==norm(x[k])){err(tag+' différent de la colonne GA4');x.conflict=true}
+ if(!v&&k!=='id'&&(!x[k]||!/utm|manuel|manual/.test(key(file.h[file.map[k]]||(['source','medium'].includes(k)?file.h[file.map.pair]:'')||''))))x.manual=false;
+ x[k]=v||x[k];
+ }
+ if(!x.manual)warn('UTM manuels non démontrés par les dimensions exportées');
+ x.platform=[1,2].find(p=>lists[p].includes(norm(x.source)));
+ if(!x.source)(mapped('source')||mapped('pair')||mapped('url')?err:warn)('Source absente');
+ else if(!x.platform)warn('Source hors convention ou hors périmètre');
+ if(!x.medium)(mapped('medium')||mapped('pair')||mapped('url')?err:warn)('Support absent');
+ else if(x.platform&&!lists['m'+x.platform].includes(norm(x.medium)))err('Couple source / support hors convention');
+ }
+ if(x.id&&/^\d+(\.\d+)?e[+-]?\d+$/i.test(x.id)){warn('ID arrondi, réexporter en texte');x.id=''}
+ for(const k of i?['campaign','group','ad']:['campaign','term','content']){
+ if(x[k]&&x[k].length>1000)throw Error('Libellé trop long. Vérifiez les colonnes.');
+ if(!x[k]){(mapped(k)||(!i&&mapped('url'))?err:warn)(fields[k]+(mapped(k)||(!i&&mapped('url'))?' absent(e)':' non exporté(e)'));continue}
+ const a=models[k],parts=x[k].split(sep);
+ if(sep==='-'&&a.at(-1)==='date'&&parts.length>a.length&&dateOK(parts.slice(a.length-1).join('-')))parts.splice(a.length-1,Infinity,parts.slice(a.length-1).join('-'));
+ if(k==='campaign')x.layout=parts.length+' champs';
+ if(parts.length>a.length&&['message','cible','libre'].includes(a.at(-1)))parts.splice(a.length-1,Infinity,parts.slice(a.length-1).join(sep));
+ if(parts.length!==a.length){err(fields[k]+' • '+parts.length+' champs au lieu de '+a.length);continue}
+ a.forEach((v,j)=>{
+ if(v==='libre')return;
+ const val=clean(parts[j]);
+ if(!val||(lists[v]?.length&&!lists[v].includes(norm(val)))||(v==='date'&&!dateOK(val)))err(fields[k]+' • '+dict[v]+' absent ou invalide');
+ else if(x.dim[v]&&norm(x.dim[v])!==norm(val))err('Contradiction sur '+dict[v]);
+ else x.dim[v]=val;
+ });
+ }
+ return x;
+ });
+}
+
+function reconcile(sets){
+ const byId=new Map();
+ for(const x of sets.flatMap(a=>a||[]))if(x.id&&x.campaign&&(x.i||x.platform))add(byId,JSON.stringify([x.i||x.platform,x.id]),norm(x.campaign));
+ for(const x of sets.flatMap(a=>a||[]))if(byId.get(JSON.stringify([x.i||x.platform,x.id]))?.size>1)x.warnings.push('Plusieurs noms pour un même ID de campagne');
+ const ga=sets[0]||[],index=new Map(),variants=new Map(),pairs=new Map();
+ const sig=(...a)=>JSON.stringify(a.map(norm));
+ function add(m,k,v){if(!m.has(k))m.set(k,new Set());m.get(k).add(v)};
+ function bucket(k){
+ if(!index.has(k))index.set(k,{rows:new Map(),ids:new Set(),targets:new Set(),msgs:new Set()});
+ return index.get(k);
+ }
+ for(const p of [1,2])for(const x of sets[p]||[]){
+ if(!x.campaign)continue;
+ const keys=[sig(p,'name',x.campaign)];
+ if(x.id)keys.push(sig(p,'id',x.id));
+ for(const k of keys){
+ const b=bucket(k);if(x.id)b.ids.add(x.id);
+ const {cible,message}=x.dim;
+ if(cible)b.targets.add(norm(cible));if(message)b.msgs.add(norm(message));
+ if(!cible||!message)continue;
+ const z=sig(cible,message);
+ if(!b.rows.has(z))b.rows.set(z,new Map());
+ const items=b.rows.get(z),r=sig(x.id,x.campaign,x.group,x.ad);
+ if(!items.has(r))items.set(r,{x,hit:false});
+ x.refs??=[];x.refs.push(items.get(r));
+ }
+ }
+ for(const g of ga){
+ for(const f of ['source','medium','campaign'])if(g[f])add(variants,sig(f,g[f]),g[f]);
+ if(g.campaign&&g.source&&g.medium&&g.platform)add(pairs,sig(g.platform,g.campaign),sig(g.source,g.medium));
+ }
+ for(const g of ga){
+ const p=g.platform;
+ for(const f of ['source','medium','campaign'])if(variants.get(sig(f,g[f]))?.size>1)g.warnings.push('Variantes de casse ou d’espaces • '+fields[f]);
+ if(pairs.get(sig(p,g.campaign))?.size>1)g.warnings.push('Plusieurs couples source / support pour cette campagne');
+ if(g.conflict){g.match='Champs contradictoires, rapprochement suspendu';continue}
+ if(!p||!sets[p]||!g.campaign){g.match='Comparaison indisponible';g.warnings.push(!p?'Régie non identifiée':!sets[p]?names[p]+' non importé':'Campagne non identifiable');continue}
+ const exact=g.id&&index.get(sig(p,'id',g.id));
+ const b=exact||index.get(sig(p,'name',g.campaign));
+ const issue=(s,block=false)=>{g.match=names[p]+' · '+s;(block?g.errors:g.warnings).push(s)};
+ if(!b){issue('Campagne introuvable');continue}
+ if(!exact&&g.id&&b.ids.size){issue('ID de campagne contradictoire',true);continue}
+ if(!exact&&b.ids.size>1){issue('Nom partagé par plusieurs ID');continue}
+ const {cible,message}=g.dim;
+ if(!cible||!message||!b.targets.size||!b.msgs.size){issue('Campagne repérée, cible ou message non vérifiable');continue}
+ const found=b.rows.get(sig(cible,message));
+ if(!found){
+ const missing=[!b.targets.has(norm(cible))?'cible':'',!b.msgs.has(norm(message))?'message':''].filter(Boolean);
+ issue(missing.length?'Écart sur '+missing.join(' et '):'Cible et message présents sur des annonces différentes');continue}
+ if(found.size!==1){issue('Plusieurs groupes ou annonces possibles');continue}
+ const ref=found.values().next().value,x=ref.x;
+ if(norm(x.campaign)!==norm(g.campaign)){issue('Même ID, nom de campagne différent',true);continue}
+ if(x.campaign!==g.campaign||x.dim.cible!==cible||x.dim.message!==message)g.warnings.push('Casse ou espaces différents entre fichiers');
+ if(x.errors.length)g.warnings.push('Convention non respectée dans la régie');
+ ref.hit=true;g.hit=true;g.match=names[p]+' · ligne '+x.num+' · '+(exact?'ID et nom':'nom')+' + cible + message';
+ }
+ for(const p of [1,2])for(const x of sets[p]||[]){
+ x.hit=!!x.refs?.some(y=>y.hit);
+ x.match=x.hit?'Correspondance dans GA4':!ga.length?'GA4 non importé':'Sans correspondance complète dans GA4';
+ if(!x.hit)x.warnings.push(x.match);
+ }
+ const rows=sets.flatMap(s=>s||[]);
+ for(const x of rows)x.status=x.errors.length?'À corriger':x.warnings.length?'À vérifier':'Conforme';
+ return rows;
+}
+const demo=[
+'utm_source;utm_medium;utm_campaign;utm_id;utm_term;utm_content\ngoogle;cpc;conversion_FR_soin_serum_2026-01;101;prospects;routine\nmeta;paid_social;awareness_US_parfum_rose_2026-02;202;affinite;video_rose\nMeta;social;awareness_US_parfum_rose_2026-02;202;affinite;photo\nfacebook;paid_social;FR_parfum_2026-13;203;;carrousel',
+'Campaign;Campaign ID;Ad group;Ad name\nconversion_FR_soin_serum_2026-01;101;prospects;routine\nconversion_FR_soin_serum_2026-01;101;clients;offre',
+'Nom de la campagne;ID de la campagne;Nom de l’ensemble de publicités;Nom de la publicité\nawareness_US_parfum_rose_2026-02;202;affinite;video_rose\nawareness_US_parfum_rose_2026-02;202;clients;photo'];
+const files=[null,null,null],versions=[0,0,0];
+let output=[],page=0;
+function node(tag,txt='',cls=''){
+ const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e;
+}
+function mount(i){
+ const box=node('div','','box'),label=node('label',names[i]),input=node('input'),status=node('p'),controls=node('div');
+ input.type='file';input.accept='.csv,.tsv,.txt,.xlsx';input.id='upload'+i;label.htmlFor=input.id;
+ box.append(label,input,status,controls);$('uploads').append(box);
+ const remove=node('button','Retirer');
+ remove.onclick=()=>{update(i,null,'Aucun fichier');run()};
+ function update(j,f,msg){
+ versions[j]++;files[j]=f;input.value='';status.textContent=msg;controls.replaceChildren();
+ if(!f)return;
+ const d=node('details');d.append(node('summary','Vérifier les colonnes'));
+ for(const k of keys(j)){
+ const l=node('label',fields[k]),select=node('select');
+ select.add(new Option('Non renseigné','-1'));
+ f.h.forEach((v,n)=>select.add(new Option((n+1)+' · '+v.slice(0,90),String(n))));
+ select.value=String(f.map[k]);select.onchange=()=>{f.map[k]=Number(select.value);run()};
+ l.append(select);d.append(l);
+ }
+ controls.append(d,remove);
+ }
+ input.onchange=async()=>{
+ const file=input.files[0];if(!file)return;
+ if(files.some(x=>x?.demo))reset();
+ update(i,null,'Lecture…');run();const ticket=versions[i];
+ try{
+ if(/\.xlsx$/i.test(file.name)&&file.size>524288)throw Error('Classeur limité à 512 Kio.');
+ const f=await readFile(file,i);
+ if(ticket===versions[i]){update(i,f,file.name+' · '+f.body.length+' lignes');run()}
+ }catch(e){if(ticket===versions[i]){update(i,null,e.message);run()}}
+ };
+ update(i,null,'Aucun fichier');return update;
+}
+const loaders=names.map((_,i)=>mount(i));
+function reset(){
+ loaders.forEach((fn,i)=>fn(i,null,'Aucun fichier'));
+ $('origin').value=$('filter').value=$('search').value='';run();
+}
+$('empty').onclick=reset;
+$('sample').onclick=()=>{
+ reset();
+ for(const e of document.querySelectorAll('#audit input[maxlength], #audit input[value]'))e.value=e.defaultValue;
+ demo.forEach((s,i)=>{const f=prepare(s,i);f.demo=true;loaders[i](i,f,'Exemple fictif · '+f.body.length+' lignes')});
+ run();
+};
+function metric(label,a,b){
+ const box=node('div','','metric');box.append(node('b',b?a+' / '+b:'—'),node('small',label));return box;
+}
+function run(){
+ const area=$('summary');area.replaceChildren();output=[];page=0;$('review').hidden=true;$('lines').replaceChildren();
+ $('patternHint').textContent='Structure attendue • '+splitList($('schema').value).join($('sep').value);
+ try{
+ const cfg=config();
+ if(!files.some(Boolean)){area.append(node('p','Importez un fichier ou essayez l’exemple pour afficher les premiers contrôles.'));return}
+ const sets=files.map((f,i)=>{
+ if(!f)return null;
+ const chosen=Object.values(f.map).filter(n=>n>=0);
+ if(!chosen.length||chosen.length!==new Set(chosen).size)throw Error(names[i]+' — vérifiez les colonnes, avec une seule dimension par colonne.');
+ if(f.map.campaign<0&&(i||f.map.url<0))throw Error(names[i]+' — associez une colonne de campagne'+(i?'':' ou une URL')+' dans « Vérifier les colonnes ».');
+ return inspect(f,i,cfg);
+ });
+ output=reconcile(sets);
+ const ga=sets[0]||[],metrics=node('div','','three'),available=ga.filter(x=>x.platform&&sets[x.platform]);
+ metrics.append(metric('GA4 · couples source / support admis',ga.filter(x=>x.platform&&cfg.lists['m'+x.platform].includes(norm(x.medium))).length,ga.length),
+ metric('Lignes avec campagne conforme au modèle',output.filter(x=>x.campaign&&cfg.models.campaign.every(k=>k==='libre'||x.dim[k])&&!x.errors.some(s=>s.startsWith('Campagne •'))).length,output.length),
+ metric('GA4 · noms rapprochés sur les lignes des régies importées',available.filter(x=>x.hit).length,available.length));
+ area.append(node('p',(files.some(f=>f?.demo)?'Exemple fictif · ':'')+output.length+' lignes analysées · '+output.filter(x=>x.errors.length).length+' à corriger · '+output.filter(x=>x.status==='À vérifier').length+' à vérifier.'),metrics);
+ if(ga.length)area.append(node('p',(ga.length-available.length)+' ligne(s) GA4 hors comparaison. '+ga.filter(x=>x.manual).length+' ligne(s) avec champs UTM explicites ou manuels.'));
+ for(const [i,set] of sets.entries())if(set){
+ const counts=new Map();
+ for(const x of set)counts.set(x.layout||'campagne manquante',(counts.get(x.layout||'campagne manquante')||0)+1);
+ const parts=[...cfg.models.campaign,'cible','message'].filter(x=>x!=='libre');
+ const d=node('details');d.append(node('summary',names[i]+' · '+set.length+' lignes · '+set.filter(x=>x.hit).length+' rapprochées'));
+ d.append(node('p','Structure des campagnes — '+[...counts].map(([k,n])=>k+' × '+n).join(' · ')));
+ d.append(node('p','Champs lus — '+[...new Set(parts)].map(k=>dict[k]+' '+set.filter(x=>x.dim[k]).length+'/'+set.length).join(' · ')));area.append(d);
+ }
+ const totals=new Map();
+ for(const x of output)for(const m of new Set([...x.errors,...x.warnings]))totals.set(m,(totals.get(m)||0)+1);
+ if(totals.size){
+ const ul=node('ul');for(const [m,n] of [...totals].sort((a,b)=>b[1]-a[1]).slice(0,5))ul.append(node('li',m+' · '+n+' ligne(s)'));
+ area.append(node('h3','Écarts les plus fréquents'),ul);
+ }else area.append(node('p','Aucun écart détecté sur les champs contrôlés.','good'));
+ $('review').hidden=false;draw();
+ }catch(e){area.append(node('p',e.message,'bad'))}
+}
+
+function record(x){
+ return [names[x.i],x.num,x.status,x.source,x.medium,x.campaign,x.id,x.group,x.ad,x.term,x.content,...['funnel','marche','categorie','produit','date','cible','message'].map(k=>x.dim[k]),x.match,[...x.errors,...x.warnings].join(' · ')];
+}
+function draw(){
+ const target=$('lines'),q=norm($('search').value),origin=$('origin').value,state=$('filter').value;
+ const all=output.filter(x=>(!origin||origin===names[x.i])&&(!state||x.status===state)&&(!q||norm(record(x).join(' ')).includes(q)));
+ target.replaceChildren();
+ for(const x of all.slice(page*12,page*12+12)){
+ const a=node('article');
+ a.append(node('b',names[x.i]+' · ligne '+x.num+' · '+x.status,x.errors.length?'bad':x.warnings.length?'warn':'good'));
+ a.append(node('p',x.campaign||'Campagne absente'));
+ a.append(node('p',x.i?'Groupe — '+(x.group||'—')+' · Annonce — '+(x.ad||'—'):(x.source||'—')+' / '+(x.medium||'—')+' · Terme — '+(x.term||'—')+' · Contenu — '+(x.content||'—')));
+ a.append(node('p',Object.entries(x.dim).map(([k,v])=>dict[k]+' = '+v).join(' · ')));
+ a.append(node('b',x.match));
+ const issues=[...new Set([...x.errors,...x.warnings])];
+ if(issues.length)a.append(node('p',issues.join(' · ')));
+ target.append(a);
+ }
+ $('counter').textContent=all.length?'Page '+(page+1)+' / '+Math.ceil(all.length/12)+' · '+all.length+' lignes':'Aucune ligne';
+ $('prev').disabled=!page;$('next').disabled=(page+1)*12>=all.length;
+}
+$('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};
+for(const k of ['filter','origin','search'])$(k).oninput=()=>{page=0;draw()};
+for(const e of document.querySelectorAll('#audit input[value], #audit input[placeholder="Texte libre par défaut"]'))e.oninput=run;
+$('save').onclick=()=>{
+ const safe=v=>{let s=String(v??'');if(/^[\s\u0000-\u001f]*[=+@\-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const rows=[['Fichier','Ligne','Statut','Source','Support','Campagne','ID campagne','Groupe','Annonce','Terme','Contenu','Funnel','Marché','Catégorie','Produit','Date','Cible','Message','Rapprochement','Contrôles'],...output.map(record)];
+ const a=node('a');a.download='arivoli-data-health.csv';
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+run();
+})();
+</script></body>
 </html>
