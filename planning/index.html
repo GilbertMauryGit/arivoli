@@ -26,7 +26,19 @@
   <style>
 .ar-nav,.ar-nav *{box-sizing:border-box}.ar-nav{font:600 .91rem/1.45 system-ui,sans-serif;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;padding:18px max(5%,calc((100% - 1180px)/2));background:#f8f5ee;color:#490e60;border-bottom:1px solid #490e6029}.ar-nav a{color:inherit;text-decoration:none}.ar-nav .ar-logo{font:700 2.15rem/1 Georgia,serif;letter-spacing:-.08em;display:flex;align-items:center;gap:.45rem}.ar-logo img{width:37px;height:37px}.ar-links{display:flex;flex-wrap:wrap;gap:.5rem 1.15rem;align-items:center}.ar-nav a[aria-current],.ar-nav a:hover{text-decoration:underline;text-underline-offset:.4em;text-decoration-color:#aa5329;text-decoration-thickness:2px}.ar-nav .ar-talk{border:1px solid;padding:.4rem .8rem;border-radius:2rem}.ar-nav a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:720px){.ar-nav{padding:14px 5%;font-size:.84rem}.ar-links{gap:.65rem .95rem}.ar-nav .ar-talk{padding:0;border:none}}@media print{.ar-nav{display:none}}
-</style><style>body,#root>div:first-child{background-color:#f8f5ee!important;color:#2c1933}#root h1,#root h2{color:#490e60;font-family:Georgia,serif;letter-spacing:-.02em}#root .bg-white{background-color:#fffdfa}#root .text-blue-600,#root .text-blue-700,#root [class~="text-[#2563EB]"]{color:#57216a}#root .bg-blue-600,#root [class~="bg-[#2563EB]"]{background-color:#490e60}#root input{accent-color:#490e60}#root .border-slate-200{border-color:#e4dacf}#root .rounded-2xl{box-shadow:0 3px 14px #490e6008}</style></head>
+</style><style>body,#root>div:first-child{background-color:#f8f5ee!important;color:#2c1933}#root h1,#root h2{color:#490e60;font-family:Georgia,serif;letter-spacing:-.02em}#root .bg-white{background-color:#fffdfa}#root .text-blue-600,#root .text-blue-700,#root [class~="text-[#2563EB]"]{color:#57216a}#root .bg-blue-600,#root [class~="bg-[#2563EB]"]{background-color:#490e60}#root input{accent-color:#490e60}#root .border-slate-200{border-color:#e4dacf}#root .rounded-2xl{box-shadow:0 3px 14px #490e6008}@media(max-width:980px){
+#root header{position:static}
+#root header>div{height:auto;flex-wrap:wrap;padding:1rem;gap:.8rem}
+#root header nav,#root header>div>div{flex-wrap:wrap;gap:.75rem;max-width:100%}
+#root main{padding:.8rem;min-width:0}
+#root main section{min-width:0;max-width:100%;padding:.9rem}
+#root main section .flex:not(table *){flex-wrap:wrap;min-width:0;max-width:100%;row-gap:.55rem}
+#root main section .flex>div:not(table *){min-width:0;max-width:100%;overflow-wrap:anywhere}
+#root main section .flex button:not(table *){max-width:100%;white-space:normal}
+#root main .overflow-x-auto{max-width:100%;overflow-x:auto}
+#root main :is(select,input){max-width:100%}
+#root main section .min-w-0{overflow-wrap:anywhere}
+}</style></head>
   <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#2563EB]/15 selection:text-[#1D4ED8]"><div class="ar-nav" role="navigation" aria-label="Outils Arivoli"><a href="/" class="ar-logo"><img src="/assets/arivoli.svg" alt="">arivoli</a><div class="ar-links"><a href="/tracking-health/">Tracking Health</a><a href="/data-health/">Data Health</a><a href="/growth-check/">Growth Check</a><a href="/planning/" aria-current="page">Planning</a><a href="/demo/">Démo</a><a href="/insights/">Insights</a></div><a class="ar-talk" href="https://www.linkedin.com/in/gilbertmaury/">Parler à Gilbert</a></div>
     <div id="root"></div>
   </body>

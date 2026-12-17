@@ -34,7 +34,7 @@ main :focus-visible{outline:3px solid #b25929;outline-offset:3px}main details{ma
 <li>Rejouez le même parcours, par exemple fiche produit puis panier. Réservez les achats à un environnement de test autorisé, avec des données fictives. Ne saisissez ni identifiants ni coordonnées bancaires.</li>
 <li>Exportez le journal HAR assaini, sans données sensibles. Même assaini, un HAR peut contenir des URL et des données personnelles. Gardez-le sur votre poste et supprimez-le après le test.</li>
 <li>Choisissez le scénario et ouvrez son fichier ci-dessus. Ajoutez les autres captures du même site pour comparer les résultats.</li></ol>
-<details><summary>Que peut-on conclure ?</summary><p>Le rapport lit les requêtes navigateur reconnues, les identifiants de destination visibles, les redirections avec UTM et les délais depuis la première requête. Deux envois ne prouvent pas deux ventes attribuées. Vérifiez le traitement dans les régies, les conversions côté serveur et la déduplication avec les équipes.</p><p>Les signaux Google sans cookies restent possibles après un refus. Le scénario est déclaré manuellement et le HAR assaini peut masquer les cookies. Ce rapport ne certifie pas la conformité du consentement.</p><p>Les rapprochements de valeur, devise et première référence comparent une seule paire d’événements de même étape à moins de dix secondes. Les domaines personnalisés, envois chiffrés ou formats différents peuvent échapper au contrôle.</p></details></section>
+<p>Pour un premier contrôle Google à partir d’une URL, <a href="https://tagassistant.google.com/" target="_blank" rel="noopener noreferrer">ouvrir Google Tag Assistant ↗</a>. Saisissez votre adresse chez Google. Le rapport Arivoli compare les captures que vous importez ici.</p><details><summary>Que peut-on conclure ?</summary><p>Le rapport lit les requêtes navigateur reconnues, les identifiants de destination visibles, les redirections avec UTM et les délais depuis la première requête. Deux envois ne prouvent pas deux ventes attribuées. Vérifiez le traitement dans les régies, les conversions côté serveur et la déduplication avec les équipes.</p><p>Les signaux Google sans cookies restent possibles après un refus. Le scénario est déclaré manuellement et le HAR assaini peut masquer les cookies. Ce rapport ne certifie pas la conformité du consentement.</p><p>Les rapprochements de valeur, devise et première référence comparent une seule paire d’événements de même étape à moins de dix secondes. Les envois identiques d’une même transaction à une même destination en moins de 1,5 s comptent pour un seul achat dans cette comparaison. Les domaines personnalisés, envois chiffrés ou formats différents peuvent échapper au contrôle.</p></details></section>
 <section class="related"><p class="eyebrow">Pour aller plus loin</p><h2>L’écart change-t-il la décision ?</h2><a href="/priorites.html#fiabilite">Ma méthode de vérification →</a><a href="/data-health/">Rapprocher les campagnes →</a><a href="/insights/roas-ventes.html">ROAS en hausse, ventes stables →</a></section></main>
 <script>function inspectHAR(har){
  const entries=har?.log?.entries;
@@ -118,14 +118,19 @@ main :focus-visible{outline:3px solid #b25929;outline-offset:3px}main details{ma
  if(sales.has(key))notes.push('Même transaction déjà observée pour cette destination');
  sales.set(key,true);
  }
- const signal={network,id,name,stage,t,money,currency:/^[A-Z]{3}$/.test(currency)?currency:'',status,notes,sku,product:!!product,order:!!order,consent:code(get('gcs','gcd'))};
+ const signal={orderKey:order,network,id,name,stage,t,money,currency:/^[A-Z]{3}$/.test(currency)?currency:'',status,notes,sku,product:!!product,order:!!order,consent:code(get('gcs','gcd'))};
  signals.push(signal);tags.add(network+' · '+id);
  if(!dates.has(network)||dates.get(network)>t)dates.set(network,t);
  }
  }
  signals.sort((a,b)=>a.t-b.t);
  for(const stage of ['Produit','Panier','Paiement','Achat']){
- const list=signals.filter(x=>x.stage===stage),a=list.filter(x=>x.network==='GA4'),b=list.filter(x=>x.network==='Meta');
+ const list=signals.filter(x=>x.stage===stage),unique=n=>{
+ const matches=list.filter(x=>x.network===n);
+ if(stage!=='Achat'||matches.length<2||!matches[0].orderKey)return matches;
+ const first=matches[0];
+ return matches.every(x=>x.orderKey===first.orderKey&&x.id===first.id&&x.money===first.money&&x.currency===first.currency&&x.sku===first.sku&&Math.abs(x.t-first.t)<1500)?[first]:matches;
+ },a=unique('GA4'),b=unique('Meta');
  if(a.length===1&&b.length===1&&Math.abs(a[0].t-b[0].t)<10000){
  if(a[0].sku&&b[0].sku&&a[0].sku!==b[0].sku)problems.add(stage+' • références produit différentes entre GA4 et Meta. Vérifier la correspondance des catalogues.');
  if(a[0].currency&&b[0].currency&&a[0].currency!==b[0].currency)problems.add(stage+' • devises différentes entre GA4 et Meta.');
@@ -134,7 +139,7 @@ main :focus-visible{outline:3px solid #b25929;outline-offset:3px}main details{ma
  }
  if(ignored)problems.add(ignored+' requête(s) de collecte non interprétée(s), notamment format ou domaine personnalisé.');
  if(!signals.length)problems.add('Aucun événement reconnu. Vérifiez le périmètre, le consentement et les relais serveur avant de conclure.');
- for(const s of signals)delete s.sku;
+ for(const s of signals){delete s.sku;delete s.orderKey;}
  return {scope,tags:[...tags],signals,problems:[...problems],storage,redirects,start};
 }
 const get=id=>document.getElementById(id);
@@ -150,6 +155,11 @@ function table(headers,rows){
  const row=(vals,head)=>{const tr=node('tr');for(const v of vals)tr.append(node(head?'th':'td',v));return tr};
  h.append(row(headers,true));for(const vals of rows)b.append(row(vals,false));t.append(h,b);box.append(t);return box
 }
+function points(m,r){
+ const issues=[...new Set([...r.problems,...r.signals.flatMap(s=>s.notes.map(v=>s.network+' · '+s.name+' — '+v))])];
+ if((m===modes[0]||m===modes[1])&&r.signals.length)issues.push('Signaux avant accord ou après refus. Contrôlez l’état du consentement et distinguez les pings sans cookies des événements complets.');
+ return issues;
+}
 function draw(){
  const area=get('report');area.replaceChildren();get('print').hidden=!reports.size;
  if(!reports.size){area.append(node('p','Chargez une capture ou essayez l’exemple pour voir le rapport.'));return}
@@ -158,7 +168,7 @@ function draw(){
  const scopes=new Set(data.map(m=>reports.get(m).scope).filter(Boolean));
  if(scopes.size>1)area.append(node('p','Plusieurs domaines de départ. Vérifiez que les captures sont comparables.','alert'));
  const count=(r,n)=>r.signals.filter(x=>x.network===n).length;
- area.append(table(['Parcours','GA4','Google Ads','Meta','Points à vérifier'],data.map(m=>{const r=reports.get(m);return [m,...['GA4','Google Ads','Meta'].map(n=>count(r,n)),r.problems.length+r.signals.reduce((a,x)=>a+x.notes.length,0)]})));
+ area.append(table(['Parcours','GA4','Google Ads','Meta','Points à vérifier'],data.map(m=>{const r=reports.get(m);return [m,...['GA4','Google Ads','Meta'].map(n=>count(r,n)),points(m,r).length]})));
  area.append(node('p','Nombre de signaux réseau reconnus, y compris les tentatives en erreur. Zéro signifie « non observé dans la capture ».'));
  for(const m of data){
  const r=reports.get(m),part=node('article');
@@ -166,9 +176,9 @@ function draw(){
  const remove=node('button','Retirer');remove.onclick=()=>{reports.delete(m);draw()};head.append(remove);part.append(head);
  part.append(node('p',r.tags.join('   •   ')||'Aucune destination reconnue','mono'));
  const list=node('ul');
- const issues=[...new Set([...r.problems,...r.signals.flatMap(s=>s.notes.map(v=>s.network+' · '+s.name+' — '+v))])];
- if((m===modes[0]||m===modes[1])&&r.signals.length)issues.push('Signaux avant accord ou après refus. Contrôlez l’état du consentement et distinguez les pings sans cookies des événements complets.');
+ const issues=points(m,r);
  for(const v of issues.slice(0,20))list.append(node('li',v));
+ if(issues.length>20)list.append(node('li','Et '+(issues.length-20)+' autres points. Consultez les requêtes.'));
  if(!issues.length)part.append(node('p','Aucun écart relevé par les contrôles exécutés sur ces requêtes.'));
  else part.append(list);
  part.append(node('p',(r.storage?'Nom de cookie de mesure visible.':'Cookies de mesure non observés ou retirés du HAR.')+' '+r.redirects+' redirection(s) avec UTM contrôlée(s).'));
