@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Health · Arivoli</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f6f5fa; color: #242137; font: 1rem/1.5 system-ui, sans-serif }
+    main { max-width: 43rem; margin: auto; padding: clamp(1rem, 5vw, 3rem) }
+    header, #mode { color: #5934a2; font-weight: 650 }
+    h1 { margin: 1rem 0 1.6rem; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; text-wrap: balance }
+    section { padding: clamp(1rem, 4vw, 2rem); border-radius: 1rem; background: white; border: 1px solid #e1ddec }
+    label { display: block; margin: 1rem 0 .3rem; font-weight: 550 }
+    input, button { font: inherit; color: inherit; border: 1px solid #948ba9; border-radius: .5rem; padding: .7rem }
+    input { width: 100%; font-variant-numeric: tabular-nums }
+    input:user-invalid { border: 2px solid #b32241 }
+    button { cursor: pointer; background: white }
+    #clear { background: #5934a2; border-color: #5934a2; color: white }
+    nav { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.3rem }
+    :focus-visible { outline: 3px solid #286d83; outline-offset: 3px }
+    p, footer { font-size: .92rem; color: #57516d }
+    footer { margin-top: 1rem }
+    @page {size:A4; margin:12mm}
+    select {width:100%; padding:.6rem; font:inherit}
+    @media print {
+      main,section {max-width:none; padding:0; border:0}
+      body,p,footer {font:10pt/1.2 sans-serif; background:white}
+      h1,h2 {font-size:14pt; margin:5pt 0}
+      nav, a {display:none}
+      label {display:inline-block;width:69%;margin:1pt 0}
+      input,select {width:28%;padding:0;border:0}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>Arivoli &nbsp; / &nbsp; Data Health</header>
+    <h1>Puis-je comparer la marge de mes campagnes avec les données disponibles ?</h1>
+    <section aria-label="Hypothèses">
+      <div id="mode" role="status">Démonstration fictive</div>
+      <p>Utilisez le même marché et la même période pour les deux montants. Si le montant couvert est inconnu, laissez la case vide.</p>
+      <label for="market">Marché</label><select id="market" data-demo="FR"><option value="">Choisir</option><option>FR</option><option>UK</option><option>US</option><option>DE</option><option>JP</option><option>CA</option></select>
+      <label for="currency">Devise</label><select id="currency" data-demo="EUR"><option value="">Choisir</option><option>EUR</option><option>GBP</option><option>USD</option><option>CAD</option><option>JPY</option></select>
+      <label for="period">Mois observé</label><input id="period" type="month" data-demo="2026-01">
+      <label for="eligible">Chiffre d’affaires net éligible (devise sélectionnée)</label>
+      <input id="eligible" type="number" step="0.01" data-demo="100000" min="0" required autocomplete="off">
+      <label for="covered">Chiffre d’affaires couvert par des coûts connus (devise sélectionnée)</label>
+      <input id="covered" type="number" step="0.01" data-demo="54000" min="0" required autocomplete="off">
+      <label for="reported">CA net de la source à comparer (même périmètre et devise)</label><input id="reported" type="number" data-demo="84000" min="0" step="0.01">
+      <label for="observed">Date du contrôle</label><input id="observed" type="date" data-demo="2026-02-02" >
+      <label for="updated">Dernière mise à jour des données</label><input id="updated" type="date" data-demo="2026-02-01" >
+      <label for="expected">Campagnes nécessitant un marquage UTM</label><input id="expected" type="number" data-demo="20" min="0" step="1">
+      <label for="tagged">Parmi elles, campagnes avec marquage attendu</label><input id="tagged" type="number" data-demo="18" min="0" step="1">
+      <details><summary>Importer une ligne agrégée CSV ou XLSX</summary><p>Pour XLSX, utilisez une feuille unique avec valeurs seules. Une ligne de titres et une ligne de valeurs, séparées par une virgule ou un point-virgule. Utilisez les colonnes market, period, currency, eligible, covered, reported, observed, updated, expected, tagged. Les montants Growth Check sont en euros.</p><label for="importFile">Fichier local</label><input id="importFile" type="file" accept=".csv,.xlsx"><p id="importStatus" role="status"></p><button id="confirmImport" type="button" hidden>Confirmer les colonnes et appliquer</button></details>
+      <nav aria-label="Saisie">
+        <button id="clear" type="button">Tout effacer</button>
+        <button id="demo" type="button">Recharger l’exemple</button>
+      </nav>
+    </section>
+    <section><h2>Comparabilité des marges</h2><p id="result" aria-live="polite"></p></section>
+    <section id="discussion" hidden><h2>Contrôles à rejouer</h2><p id="actions" style="white-space:pre-line"></p>
+      <a href="https://www.linkedin.com/in/gilbertmaury/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Examiner mes données avec Gilbert</a></section>
+    <footer> Les valeurs restent dans cet onglet, sans envoi ni sauvegarde.</footer>
+  </main>
+  <script>
+    const fields = document.querySelectorAll('[data-demo]');
+    const mode = document.getElementById('mode');
+    const get = id => document.getElementById(id);
+    function scopeValid() {
+      return ['FR','UK','US','DE','JP','CA'].includes(get('market').value)
+        && ['EUR','GBP','USD','CAD','JPY'].includes(get('currency').value)
+        && /^\d{4}-(0[1-9]|1[0-2])$/.test(get('period').value);
+    }
+    function cents(id) {
+      const raw = get(id).value;
+      if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) return null;
+      const [whole, fraction=''] = raw.split('.');
+      return BigInt(whole + fraction.padEnd(2,'0'));
+    }
+    function percentage(part, total) {
+      if (part === null || total === null || total === 0n) return 'inconnu';
+      const abs = part < 0n ? -part : part;
+      const tenths = (abs * 1000n + total / 2n) / total;
+      return (part < 0n ? '−' : '') + String(tenths / 10n) +
+        (tenths % 10n ? ',' + String(tenths % 10n) : '') + ' %';
+    }
+    function coverageText() {
+      const total = cents('eligible'), covered = cents('covered'), source = cents('reported');
+      const coverage = covered !== null && total !== null && covered > total ? 'incohérente' : percentage(covered,total);
+      const gap = percentage(source === null || total === null ? null : source - total,total);
+      return ' · Couverture des coûts : ' + coverage + ' · Écart du CA source / référence : ' + gap;
+    }
+    function day(id) {
+      const raw=get(id).value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+      const ms=Date.parse(raw+'T00:00:00Z');
+      return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(raw) ? ms/86400000 : null;
+    }
+    function controls() {
+      const observed=day('observed'), updated=day('updated');
+      const age = observed === null || updated === null ? null : observed-updated;
+      const count = id => /^\d+$/.test(get(id).value) ? BigInt(get(id).value) : null;
+      const expected=count('expected'), tagged=count('tagged');
+      const missing = expected === null || tagged === null || tagged > expected ? null : expected-tagged;
+      return {age,missing};
+    }
+    function controlsText() {
+      const {age,missing}=controls();
+      const freshness=age===null ? 'inconnue' : age<0 ? 'dates incohérentes' :
+        (age>7 ? 'obsolète' : 'à jour') + ' (' + age + ' j, limite fictive 7 j)';
+      return ' · Fraîcheur : ' + freshness + ' · Campagnes sans marquage attendu : ' + (missing ?? 'inconnu');
+    }
+    function decisionChecks() {
+      const total=cents('eligible'), covered=cents('covered'), source=cents('reported');
+      const {age,missing}=controls();
+      const scope=scopeValid();
+      const coverage=!scope || total===null || covered===null || total===0n ? 'UNKNOWN'
+        : covered>total || covered*100n<90n*total ? 'BLOCK' : 'PASS';
+      const difference=source===null || total===null ? null : source-total;
+      const reconciliation=!scope || difference===null || !total ? 'UNKNOWN'
+        : (difference<0n ? -difference : difference)*100n>total*5n ? 'WARN' : 'PASS';
+      return {coverage,reconciliation,
+        freshness: !scope || age===null ? 'UNKNOWN' : age<0 ? 'BLOCK' : age>7 ? 'WARN' : 'PASS',
+        tagging: !scope || missing===null ? 'UNKNOWN' : missing>0n ? 'WARN' : 'PASS'};
+    }
+    function verdict(checks) {
+      return ['BLOCK','UNKNOWN','WARN','PASS'].find(status=>Object.values(checks).includes(status));
+    }
+    function render() {
+      const checks = decisionChecks();
+      const guidance = {
+        coverage: 'Couverture des coûts · limite fictive 90 %, maximum 100 %. Renseigner les coûts des ventes éligibles puis recalculer la couverture.',
+        reconciliation: 'Rapprochement du CA · tolérance fictive ±5 %. Aligner les remboursements, la devise et la période puis comparer les deux totaux.',
+        freshness: 'Fraîcheur · délai fictif de 0 à 7 jours. Actualiser la source et vérifier les deux dates.',
+        tagging: 'Marquage UTM · toutes les campagnes attendues. Corriger les liens concernés et recompter les campagnes marquées.'
+      };
+      get('actions').textContent = scopeValid() ? ['BLOCK','UNKNOWN','WARN','PASS'].flatMap(status =>
+        Object.keys(checks).filter(key=>checks[key]===status).map(key=>status+' · '+guidance[key])).join('\n') : '';
+      get('discussion').hidden = !scopeValid() || Object.values(checks).every(status=>status==='UNKNOWN');
+      get('result').textContent = scopeValid()
+        ? 'Décision : comparer les marges · ' + ['market','period','currency'].map(id => get(id).value).join(' / ') + coverageText() + controlsText() + ' · Comparer les marges : ' + verdict(decisionChecks())
+        : 'Choisissez un marché, une période et une devise communs aux montants agrégés.';
+    }
+    function resetFields(demo) {
+      for (const field of fields) {
+        field.value = demo ? field.dataset.demo : '';
+        field.oninput = () => {
+          render();
+          mode.textContent = demo ? 'Démonstration fictive modifiée' : 'Saisie manuelle';
+        };
+      }
+      render();
+      mode.textContent = demo ? 'Démonstration fictive' : 'Saisie manuelle';
+    }
+    document.getElementById('clear').onclick = () => {
+      resetFields(false);
+      fields[0].focus();
+    };
+    document.getElementById('demo').onclick = () => resetFields(true);
+    resetFields(true);
+  </script>
+<script>
+// Shared local import code copied into each standalone HTML page.
+const aliases = Object.freeze({
+  budget:'budget', variation_budget:'budget', rate:'rate', taux:'rate', fees:'fees', frais:'fees',
+  sales0:'sales0', ventes1:'sales0', sales1:'sales1', ventes2:'sales1', sales2:'sales2', ventes3:'sales2',
+  revenue:'revenue', ca_net:'revenue', spend:'spend', depenses:'spend', visits:'visits', visites:'visits',
+  customers:'customers', nouveaux_clients:'customers', eligible:'eligible', ca_eligible:'eligible',
+  covered:'covered', ca_couvert:'covered', reported:'reported', ca_source:'reported', market:'market',
+  marche:'market', period:'period', mois:'period', currency:'currency', devise:'currency',
+  observed:'observed', date_controle:'observed', updated:'updated', date_source:'updated',
+  expected:'expected', campagnes_attendues:'expected', tagged:'tagged', campagnes_marquees:'tagged'
+});
+function readAggregate(rows, ids) {
+  if (rows.length!==2) throw Error('Une ligne de titres et une seule ligne agrégée sont requises.');
+  const keys=rows[0].map(cell=>Object.hasOwn(aliases,cell.toLowerCase().trim()) ? aliases[cell.toLowerCase().trim()] : null);
+  if (keys.some(key=>!key || (!ids.includes(key) && key!=='currency')) ||
+      new Set(keys).size!==keys.length || keys.length!==rows[1].length)
+    throw Error('Colonnes non admises, dupliquées ou incomplètes.');
+  const values={};
+  for (const [i,key] of keys.entries()) {
+    let v=rows[1][i].trim();
+    if (v.length>32) throw Error('Valeur trop longue.');
+    if (key==='currency') {
+      const currencies=ids.includes('market') ? ['EUR','GBP','USD','CAD','JPY'] : ['EUR'];
+      if (!currencies.includes(v)) throw Error('Devise non admise.');
+    } else if (key==='market') {
+      if (!['FR','UK','US','DE','JP','CA'].includes(v)) throw Error('Marché inconnu.');
+    } else if (key==='period') {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) throw Error('Mois invalide.');
+    } else if (key==='observed' || key==='updated') {
+      if (v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || !Number.isFinite(Date.parse(v)) || !new Date(v).toISOString().startsWith(v))) throw Error('Date invalide.');
+    } else {
+      v=v.replace(',','.');
+      const signed=['budget','sales0','sales1','sales2'].includes(key);
+      const count=['expected','tagged','visits','customers'].includes(key);
+      if (v && (!/^-?\d+(?:\.\d{1,2})?$/.test(v) || (!signed && v.startsWith('-')) ||
+          (count && !/^\d+$/.test(v)) || (key==='rate' && Number(v)>100))) throw Error('Nombre incompatible avec la colonne.');
+    }
+    values[key]=v;
+  }
+  const required=ids.includes('market') ? ['market','period','currency'] : ['budget','rate'];
+  if (required.some(key=>!values[key])) throw Error('Champs de périmètre ou de calcul manquants.');
+  return values;
+}
+function parseCsv(text,ids) {
+  if (text.length>65536) throw Error('CSV limité à 64 Kio.');
+  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+  const sep=lines[0].includes(';') ? ';' : ',';
+  const rows=lines.map(line=>line.split(sep).map(raw=>{
+    const value=raw.trim();
+    if (!value.includes('"')) return value;
+    if (/^"[^"]*"$/.test(value)) return value.slice(1,-1);
+    throw Error('Guillemets incompatibles avec un champ agrégé.');
+  }));
+  return readAggregate(rows,ids);
+}
+// Limited OOXML profile: a single unencrypted worksheet, two rows of scalar cells.
+async function workbookRows(buffer) {
+  const bytes=new Uint8Array(buffer), view=new DataView(buffer);
+  const reject=()=>{throw Error('Classeur XLSX non pris en charge.');};
+  if(bytes.length>524288) throw Error('Classeur limité à 512 Kio.');
+  if(bytes.length<22) reject();
+  const u16=i=>view.getUint16(i,true), u32=i=>view.getUint32(i,true);
+  const end=bytes.length-22;
+  if(u32(end)!==0x06054b50 || u16(end+4) || u16(end+6) || u16(end+20)) reject();
+  const entries=new Map(), count=u16(end+10);
+  let cursor=u32(end+16), total=0;
+  if(count>128 || u16(end+8)!==count || cursor+u32(end+12)!==end) reject();
+  for(let i=0;i<count;i++){
+    if(cursor+46>end || u32(cursor)!==0x02014b50) reject();
+    const length=u16(cursor+28), compressed=u32(cursor+20), size=u32(cursor+24);
+    const name=new TextDecoder().decode(bytes.subarray(cursor+46,cursor+46+length));
+    if(entries.has(name) || /(?:externalLinks|vbaProject|embeddings|macrosheets)/i.test(name) ||
+       u16(cursor+8)&1 || (total+=size)>2097152) reject();
+    entries.set(name,{size,compressed,offset:u32(cursor+42),method:u16(cursor+10)});
+    cursor+=46+length+u16(cursor+30)+u16(cursor+32);
+  }
+  if(cursor!==end) reject();
+  async function xml(name){
+    const e=entries.get(name);
+    if(!e || e.offset+30>end || u32(e.offset)!==0x04034b50) reject();
+    const start=e.offset+30+u16(e.offset+26)+u16(e.offset+28);
+    if(start+e.compressed>end) reject();
+    let data=bytes.subarray(start,start+e.compressed);
+    if(e.method===8){
+      const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+      const inflated=new Uint8Array(e.size);
+      let used=0;
+      while(true){
+        const {done,value}=await reader.read();
+        if(done) break;
+        if(used+value.length>e.size){await reader.cancel(); reject();}
+        inflated.set(value,used); used+=value.length;
+      }
+      if(used!==e.size) reject();
+      data=inflated;
+    } else if(e.method!==0 || data.length!==e.size) reject();
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(data);
+    if(/<!DOCTYPE|<!ENTITY/i.test(text)) reject();
+    const doc=new DOMParser().parseFromString(text,'application/xml');
+    if(doc.getElementsByTagName('parsererror').length) reject();
+    return doc;
+  }
+  const elements=(root,tag)=>Array.from(root.getElementsByTagNameNS('*',tag));
+  const book=await xml('xl/workbook.xml'), sheets=elements(book,'sheet');
+  if(sheets.length!==1) reject();
+  const relations=elements(await xml('xl/_rels/workbook.xml.rels'),'Relationship');
+  const rel=relations.find(r=>r.getAttribute('Id')===sheets[0].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'));
+  if(!rel || rel.hasAttribute('TargetMode') || !rel.getAttribute('Type')?.endsWith('/worksheet')) reject();
+  const target=rel.getAttribute('Target').replace(/^\/xl\//,'');
+  if(!/^worksheets\/sheet\d+\.xml$/.test(target)) reject();
+  const sheet=await xml('xl/'+target);
+  if(elements(sheet,'f').length) throw Error('Cellules calculées refusées. Fournissez des valeurs agrégées.');
+  const strings=entries.has('xl/sharedStrings.xml') ? elements(await xml('xl/sharedStrings.xml'),'si').map(s=>elements(s,'t').map(t=>t.textContent).join('')) : [];
+  const rows=elements(sheet,'row');
+  if(rows.length!==2) reject();
+  return rows.map((r,i)=>{
+    const row=[];
+    if(Number(r.getAttribute('r'))!==i+1) reject();
+    for(const c of elements(r,'c')){
+      const ref=/^([A-Z])([12])$/.exec(c.getAttribute('r'));
+      if(!ref || Number(ref[2])!==i+1) reject();
+      const column=ref[1].charCodeAt(0)-65;
+      if(row[column]!==undefined) reject();
+      const type=c.getAttribute('t') || 'n', raw=elements(c,'v')[0]?.textContent ?? '';
+      if(type==='inlineStr') row[column]=elements(c,'t').map(t=>t.textContent).join('');
+      else if(type==='s' && /^\d+$/.test(raw) && strings[Number(raw)]!==undefined) row[column]=strings[Number(raw)];
+      else if(type==='n' || type==='str') row[column]=raw;
+      else reject();
+    }
+    return Array.from(row,v=>v ?? '');
+  });
+}
+const picker=document.getElementById('importFile');
+const message=document.getElementById('importStatus');
+const inputs=[...document.querySelectorAll('[data-demo]')];
+const ids=inputs.map(field=>field.id);
+function applyRow(values) {
+  document.getElementById('clear').click();
+  for (const field of inputs) field.value=values[field.id] ?? '';
+  inputs[0].dispatchEvent(new Event('input'));
+}
+let pending=null, revision=0;
+const confirm=document.getElementById('confirmImport');
+function discardImport() {
+  revision++;
+  pending=null;
+  picker.value='';
+  message.textContent='';
+  confirm.hidden=true;
+}
+for (const id of ['clear','demo']) document.getElementById(id).addEventListener('click',discardImport);
+confirm.onclick=()=>{
+  if (!pending) return;
+  const row=pending;
+  applyRow(row);
+  message.textContent='Valeurs agrégées confirmées et appliquées.';
+};
+picker.onchange=async()=>{
+  const token=++revision;
+  pending=null;
+  confirm.hidden=true;
+  message.textContent='';
+  try {
+    const file=picker.files[0];
+    if (!file) return;
+    const xlsx=/\.xlsx$/i.test(file.name || '');
+    if (file.size>(xlsx ? 524288 : 65536)) throw Error('Fichier trop volumineux.');
+    if (file.name && !xlsx && !/\.csv$/i.test(file.name)) throw Error('Format non pris en charge.');
+    const values=xlsx ? readAggregate(await workbookRows(await file.arrayBuffer()),ids) : parseCsv(await file.text(),ids);
+    if(token!==revision) return;
+    pending=values;
+    message.textContent='Vérifiez les colonnes et valeurs : '+Object.entries(values).map(([k,v])=>k+' = '+(v || 'inconnu')).join(' · ');
+    confirm.hidden=false;
+  } catch(error) { if(token===revision) message.textContent=error.message; }
+  finally { if(token===revision) picker.value=''; }
+};
+</script>
+</body>
+</html>
