@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Growth Check · Arivoli</title>
+  <title>Quel budget média pour votre objectif de CA ? · Arivoli</title>
   <style>
     * { box-sizing: border-box }
     body { margin: 0; background: #f6f5fa; color: #242137; font: 1rem/1.5 system-ui, sans-serif }
@@ -33,52 +33,60 @@
       input { width: 27%; padding: 1pt; border: 0 }
       nav, details, #discussion a { display: none }
     }
-  </style>
+  
+main{max-width:70rem}header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}a{color:#5934a2;font-weight:650}header a{text-decoration:none}h1{font-size:clamp(2rem,4.6vw,3.55rem);max-width:26ch;letter-spacing:-.045em;margin-bottom:.6rem}h2{font-size:1.2rem;margin:.2rem 0}summary{cursor:pointer;color:#5934a2;font-weight:650}details{margin-top:1.2rem}section{margin-top:1rem;min-width:0}input{background:#faf9ff;font-weight:600;min-width:0}button{font-size:.88rem}.grid{display:grid;grid-template-columns: 2fr 3fr;gap:1rem;align-items:start}.hero{background:#28174c;color:white;border:0}.hero p{color:#e8e1ff}.hero strong{display:block;color:#89efce;font-size:clamp(1.7rem,3.4vw,2.6rem);letter-spacing:-.035em;line-height:1.2;margin:.4rem 0}.bar{height:8px;background:#574574;border-radius:6px;overflow:hidden;margin:.45rem 0 1.15rem}.bar div{height:100%;background:#89efce}.case{border-top:1px solid #59467a;padding-top:1rem}.case small{display:block;margin-bottom:.55rem;color:#ede9ff}.cta{display:inline-block;background:#5830a4;padding:.8rem 1rem;border-radius:.65rem;color:white;text-decoration:none}#margin{font-weight:600}#mode{font-size:.88rem}#range,.row,section{overflow-wrap:anywhere}#extra{margin:0} @media(max-width:780px){.grid{display:block}main{padding:1rem}section{padding:1.15rem}h1{font-size:2rem}}@media print{.hero,.hero p,.hero strong,.case small{color:black}.grid{display:block}.cta{display:none}}
+</style>
 </head>
 <body>
   <main>
-    <header>Arivoli &nbsp; / &nbsp; Growth Check</header>
-    <h1>Quel chiffre d’affaires supplémentaire doit générer ma hausse de budget pour préserver ma marge ?</h1>
-    <section aria-label="Hypothèses">
-      <div id="mode" role="status">Démonstration fictive</div>
-      <p>Indiquez la part des ventes nettes qui reste après les coûts variables, avant dépenses média. Les frais additionnels valent 0 € par défaut.</p>
-      <label for="budget">Variation du budget média (€)</label>
-      <input id="budget" type="number" step="0.01" data-demo="10000" required autocomplete="off">
-      <label for="rate">Taux de contribution avant média (%)</label>
-      <input id="rate" type="number" step="0.01" data-demo="40" min="0" max="100" required autocomplete="off">
+    
+<header><a href="/">← Arivoli</a><span>Growth Check</span></header>
+<h1>Quel budget média pour augmenter votre chiffre d’affaires de <span id="headline">20 %</span> ?</h1>
+<p>Partez de vos ventes réelles, tous canaux confondus. Comparez deux périodes de même durée sur un même marché, par exemple deux mois de décembre.</p>
+<div class="grid"><section aria-label="Objectif">
+<div id="mode" role="status"></div>
+<label for="growth">Hausse du CA visée (%)</label><input id="growth" type="number" step="0.01" min="0" max="500" data-demo="20" autocomplete="off"><label for="revenue">CA net HT de référence (€)</label><input id="revenue" type="number" step="0.01" min="0.01" max="1000000000000" data-demo="1000000" autocomplete="off"><label for="spend">Budget média de référence (€)</label><input id="spend" type="number" step="0.01" min="0.01" max="1000000000000" data-demo="100000" autocomplete="off">
+<details id="extra"><summary style="margin-top:1.25rem">Affiner la croissance et la marge</summary>
+<label for="trend">Évolution du CA à budget inchangé (%)</label><input id="trend" type="number" step="0.01" min="-99" max="500" data-demo="0" autocomplete="off">
+<p>Incluez ici la saisonnalité, les prix et les effets déjà attendus. Par défaut, les ventes restent stables.</p>
+<label for="rate">Taux de contribution avant média (%)</label>
+      <input id="rate" type="number" step="0.01" data-demo="" placeholder="Facultatif" min="0" max="100" autocomplete="off">
       <label for="fees">Frais additionnels (€) · facultatif</label>
       <input id="fees" type="number" step="0.01" data-demo="0" min="0" placeholder="0" autocomplete="off">
+      
+<p>Part du CA supplémentaire restante après coûts variables, avant média. Les frais sont ceux du plan additionnel.</p></details>
+<details><summary>Importer une ligne agrégée CSV ou XLSX</summary><p>Pour XLSX, utilisez une feuille unique avec valeurs seules. Une ligne de titres et une ligne de valeurs, séparées par une virgule ou un point-virgule. Colonnes principales — growth, revenue, spend. En option — trend, rate, fees, visits, customers, budget, sales0, sales1, sales2. Les pourcentages se saisissent en points, par exemple 20 pour 20 %. Les montants Growth Check sont en euros.</p><label for="importFile">Fichier local</label><input id="importFile" type="file" accept=".csv,.xlsx"><p id="importStatus" role="status"></p><button id="confirmImport" type="button" hidden>Confirmer les colonnes et appliquer</button></details>
+      <nav aria-label="Saisie">
+        <button id="clear" type="button">Tout effacer</button>
+        <button id="demo" type="button">Recharger l’exemple</button>
+      </nav>
+    
+<p>Calcul local, sans inscription. Les chiffres restent dans cet onglet.</p></section>
+<div><section class="hero" aria-live="polite" aria-label="Budgets simulés">
+<h2 id="target"></h2><p style="margin-bottom:0">Budget média total simulé</p><strong id="range"></strong><p id="gap"></p><div id="cases"></div><p id="note"></p></section>
+<section><h2>La croissance finance-t-elle le budget ?</h2><p id="margin"></p><button id="refine">Préciser ma marge</button></section></div></div>
+<section><h2>Comment lire ces scénarios ?</h2>
+<p>Les trois hypothèses décrivent la réaction du CA total à une hausse du budget. Un rendement faible exige davantage de dépenses. Les barres comparent les suppléments de budget.</p>
+<p>Ces simulations illustrent des rendements décroissants. Les coefficients sont des exemples, sans calibration sur votre historique. La plage affichée ne constitue ni une prévision ni un intervalle de confiance.</p>
+<details><summary>Voir le calcul</summary><p>CA attendu à budget constant = CA de référence × (1 + évolution attendue). Budget total = budget initial × (CA cible / CA attendu) puissance (1 / élasticité). Élasticités illustratives de 0,8, 0,6 et 0,4. Si l’objectif est déjà couvert, le budget reste inchangé. Montants arrondis à l’euro.</p>
+<p>Le plafond de dépenses supplémentaires correspond au CA restant à générer × taux de contribution, moins les frais. Il préserve le montant de contribution par rapport au scénario à budget constant.</p></details></section>
+<section><h2>Quels canaux peuvent absorber cette hausse ?</h2><p>Reprenez votre objectif et les budgets simulés dans le planning. Confrontez-les à vos historiques par marché, par mois et par canal. Aucune valeur n’est transférée automatiquement.</p>
+<div class="row"><a class="cta" href="/planning/">Ouvrir le planning média →</a><a href="https://www.linkedin.com/in/gilbertmaury/" rel="noopener noreferrer" target="_blank">Étudier mon scénario avec Gilbert</a></div></section>
+<section><details><summary>Compléter les indicateurs historiques</summary><label for="visits">Visites</label>
+      <input id="visits" type="number" step="1" data-demo="" min="0" autocomplete="off">
+      <label for="customers">Nouveaux clients</label>
+      <input id="customers" type="number" step="1" data-demo="" min="0" autocomplete="off">
+      <p id="history"></p></details>
+<details><summary>Calcul inverse · Quel CA pour un budget déjà fixé ?</summary><p>Utilisez le taux et les frais indiqués dans « Affiner la croissance et la marge ». Ce calcul indépendant utilise son propre budget.</p><label for="budget">Variation du budget média (€)</label>
+      <input id="budget" type="number" step="0.01" data-demo="10000" required autocomplete="off">
       <label for="sales0">Hypothèse 1 · variation du CA net HT (€)</label>
       <input id="sales0" type="number" step="0.01" data-demo="18000"  autocomplete="off">
       <label for="sales1">Hypothèse 2 · variation du CA net HT (€)</label>
       <input id="sales1" type="number" step="0.01" data-demo="25000"  autocomplete="off">
       <label for="sales2">Hypothèse 3 · variation du CA net HT (€)</label>
       <input id="sales2" type="number" step="0.01" data-demo="32000"  autocomplete="off">
-      <details><summary>Historique facultatif sur une même période</summary>
-      <label for="revenue">CA net HT (€)</label>
-      <input id="revenue" type="number" step="0.01" data-demo="60000" min="0" autocomplete="off">
-      <label for="spend">Dépenses média (€)</label>
-      <input id="spend" type="number" step="0.01" data-demo="10000" min="0" autocomplete="off">
-      <label for="visits">Visites</label>
-      <input id="visits" type="number" step="1" data-demo="20000" min="0" autocomplete="off">
-      <label for="customers">Nouveaux clients</label>
-      <input id="customers" type="number" step="1" data-demo="200" min="0" autocomplete="off">
-      </details>
-      <details><summary>Importer une ligne agrégée CSV ou XLSX</summary><p>Pour XLSX, utilisez une feuille unique avec valeurs seules. Une ligne de titres et une ligne de valeurs, séparées par une virgule ou un point-virgule. Utilisez les colonnes budget, rate, fees, sales0, sales1, sales2, revenue, spend, visits, customers. Les montants Growth Check sont en euros.</p><label for="importFile">Fichier local</label><input id="importFile" type="file" accept=".csv,.xlsx"><p id="importStatus" role="status"></p><button id="confirmImport" type="button" hidden>Confirmer les colonnes et appliquer</button></details>
-      <nav aria-label="Saisie">
-        <button id="clear" type="button">Tout effacer</button>
-        <button id="demo" type="button">Recharger l’exemple</button>
-      </nav>
-    </section>
-    <section aria-label="Résultat"><h2>Seuil et contribution</h2><p id="result" aria-live="polite" style="white-space:pre-line"></p></section>
-    <section><h2>Indicateurs historiques</h2><p id="history"></p></section>
-    <section id="discussion" hidden>
-      <h2>Interpréter ce seuil</h2>
-      <p id="assumptions"></p>
-      <p>Le seuil indique la variation des ventes nécessaire pour maintenir la contribution après média. Une baisse de budget peut autoriser une baisse de ventes. Les scénarios illustrent vos hypothèses de ventes. Prévoir les ventes futures exigerait des données supplémentaires.</p>
-      <a href="https://www.linkedin.com/in/gilbertmaury/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Discuter de ce scénario avec Gilbert</a>
-    </section>
-    <footer> Les valeurs restent dans cet onglet, sans envoi ni sauvegarde.</footer>
+      <h2>Seuil et contribution</h2><p id="result" aria-live="polite" style="white-space:pre-line"></p><div id="discussion" hidden><p id="assumptions"></p></div></details></section>
+<footer> Les valeurs restent dans cet onglet, sans envoi ni sauvegarde.</footer>
   </main>
   <script>
     const fields = document.querySelectorAll('[data-demo]');
@@ -107,7 +115,60 @@
       }
       return [ratio(revenue, spend, false), ratio(spend, visits, true), ratio(spend, customers, true)];
     }
+    function model(ca,spend,g,t){
+  const target=ca*(1+g/100), base=ca*(1+t/100);
+  const gap=ca*Math.max(0,g-t)/100;
+  const rows=[.8,.6,.4].map(e=>{
+    const extra=spend*Math.expm1(Math.log1p(gap/base)/e);
+    return {extra,total:spend+extra,e};
+  });
+  return {target,base,gap,rows};
+}
+const el=id=>document.getElementById(id);
+el('refine').onclick=()=>{el('extra').open=true;el('rate').focus()};
+function project(){
+  const money=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+  const val=(id,fallback=NaN)=>{
+    const x=el(id);
+    return !x.validity.valid?NaN:x.value===''?fallback:Number(x.value);
+  };
+  const g=val('growth'),ca=val('revenue'),b=val('spend'),t=val('trend',0),r=val('rate'),f=val('fees',0);
+  const put=(id,v)=>el(id).textContent=v;
+  put('headline',Number.isFinite(g)?g.toLocaleString('fr-FR')+' %':'X %');
+  for(const key of ['target','range','gap','cases','note','margin'])put(key,'');
+  if(![g,ca,b,t].every(Number.isFinite)){
+    put('target','Renseignez le CA et le budget positifs, puis la hausse visée (0 à 500 %).');
+    put('gap','Vérifiez aussi l’évolution à budget constant (−99 à 500 %).');
+    put('margin','En attente des hypothèses de croissance.');
+    return;
+  }
+  const {target,base,gap,rows}=model(ca,b,g,t);
+  const high=rows[2].extra;
+  put('target','Objectif de CA • '+money(target));
+  put('gap','À budget constant, le CA attendu est de '+money(base)+' ('+t.toLocaleString('fr-FR')+' %). Il reste '+money(gap)+' à générer.');
+  if(!gap){
+    put('range','Budget maintenu à '+money(b));
+    put('note','La tendance saisie couvre déjà votre objectif. Aucune hausse média nécessaire dans cette simulation.');
+    put('margin','Aucun investissement additionnel à financer.');
+    return;
+  }
+  if(rows[2].total>1e14){
+    put('range','Projection hors échelle');
+    put('note','Rapprochez les hypothèses ou travaillez par étapes dans le planning.');
+    return;
+  }
+  put('range',money(rows[0].total)+' à '+money(rows[2].total));
+  const usable=Number.isFinite(r)&&r>0&&Number.isFinite(f);
+  const cap=gap*r/100-f;
+  el('cases').innerHTML=rows.map(({extra,total,e},i)=>
+    '<div class="case"><div class="row"><b>'+['Réponse forte','Réponse intermédiaire','Réponse faible'][i]+'</b><b>'+money(total)+'</b></div><small>+'+money(extra)+' de budget • '+((1.1**e-1)*100).toLocaleString('fr-FR',{maximumFractionDigits:1})+' % de CA pour +10 % de budget'+(usable?' • Variation de contribution après média et frais '+money(cap-extra):'')+'</small><div class="bar"><div style="width:'+100*extra/high+'%"></div></div></div>').join('');
+  put('note',rows[0].extra>b?'Même le scénario le plus favorable exige plus du double du budget initial. Vérifiez la capacité des canaux avant de retenir un montant.':'Budgets totaux simulés, selon trois hypothèses illustratives de rendement.');
+  const n=rows.filter(x=>x.extra<=cap).length;
+  put('margin',usable?(cap<0?'Les frais dépassent déjà la contribution supplémentaire de '+money(-cap)+'.':'Pour maintenir votre contribution, vous pouvez investir jusqu’à '+money(cap)+' de plus. '+['Aucun des trois scénarios ne respecte ce plafond.','Seule la réponse forte respecte ce plafond.','Les réponses forte et intermédiaire respectent ce plafond.','Les trois scénarios respectent ce plafond.'][n]):'Indiquez votre taux de contribution avant média (plus de 0 à 100 %) et vérifiez les frais pour connaître votre plafond de dépenses.');
+}
+
     function render() {
+      project();
       const get = id => document.getElementById(id);
       const history = Object.fromEntries(['revenue','spend','visits','customers'].map(id => [id, get(id).value]));
       get('history').textContent = historicalMetrics(history).map((value, i) => {
@@ -159,7 +220,7 @@
 <script>
 // Shared local import code copied into each standalone HTML page.
 const aliases = Object.freeze({
-  budget:'budget', variation_budget:'budget', rate:'rate', taux:'rate', fees:'fees', frais:'fees',
+  growth:'growth',trend:'trend',budget:'budget', variation_budget:'budget', rate:'rate', taux:'rate', fees:'fees', frais:'fees',
   sales0:'sales0', ventes1:'sales0', sales1:'sales1', ventes2:'sales1', sales2:'sales2', ventes3:'sales2',
   revenue:'revenue', ca_net:'revenue', spend:'spend', depenses:'spend', visits:'visits', visites:'visits',
   customers:'customers', nouveaux_clients:'customers', eligible:'eligible', ca_eligible:'eligible',
@@ -189,14 +250,14 @@ function readAggregate(rows, ids) {
       if (v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || !Number.isFinite(Date.parse(v)) || !new Date(v).toISOString().startsWith(v))) throw Error('Date invalide.');
     } else {
       v=v.replace(',','.');
-      const signed=['budget','sales0','sales1','sales2'].includes(key);
+      const signed=['trend','budget','sales0','sales1','sales2'].includes(key);
       const count=['expected','tagged','visits','customers'].includes(key);
       if (v && (!/^-?\d+(?:\.\d{1,2})?$/.test(v) || (!signed && v.startsWith('-')) ||
           (count && !/^\d+$/.test(v)) || (key==='rate' && Number(v)>100))) throw Error('Nombre incompatible avec la colonne.');
     }
     values[key]=v;
   }
-  const required=ids.includes('market') ? ['market','period','currency'] : ['budget','rate'];
+  const required=ids.includes('market') ? ['market','period','currency'] : values.budget && values.rate ? ['budget','rate'] : ['growth','revenue','spend'];
   if (required.some(key=>!values[key])) throw Error('Champs de périmètre ou de calcul manquants.');
   return values;
 }
@@ -312,6 +373,7 @@ confirm.onclick=()=>{
   if (!pending) return;
   const row=pending;
   applyRow(row);
+  if(!row.growth && row.budget) el('budget').closest('details').open=true;
   message.textContent='Valeurs agrégées confirmées et appliquées.';
 };
 picker.onchange=async()=>{
