@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quel budget média pour votre objectif de CA ? · Arivoli</title>
   <style>
@@ -36,11 +36,27 @@
   
 main{max-width:70rem}header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}a{color:#5934a2;font-weight:650}header a{text-decoration:none}h1{font-size:clamp(2rem,4.6vw,3.55rem);max-width:26ch;letter-spacing:-.045em;margin-bottom:.6rem}h2{font-size:1.2rem;margin:.2rem 0}summary{cursor:pointer;color:#5934a2;font-weight:650}details{margin-top:1.2rem}section{margin-top:1rem;min-width:0}input{background:#faf9ff;font-weight:600;min-width:0}button{font-size:.88rem}.grid{display:grid;grid-template-columns: 2fr 3fr;gap:1rem;align-items:start}.hero{background:#28174c;color:white;border:0}.hero p{color:#e8e1ff}.hero strong{display:block;color:#89efce;font-size:clamp(1.7rem,3.4vw,2.6rem);letter-spacing:-.035em;line-height:1.2;margin:.4rem 0}.bar{height:8px;background:#574574;border-radius:6px;overflow:hidden;margin:.45rem 0 1.15rem}.bar div{height:100%;background:#89efce}.case{border-top:1px solid #59467a;padding-top:1rem}.case small{display:block;margin-bottom:.55rem;color:#ede9ff}.cta{display:inline-block;background:#5830a4;padding:.8rem 1rem;border-radius:.65rem;color:white;text-decoration:none}#margin{font-weight:600}#mode{font-size:.88rem}#range,.row,section{overflow-wrap:anywhere}#extra{margin:0} @media(max-width:780px){.grid{display:block}main{padding:1rem}section{padding:1.15rem}h1{font-size:2rem}}@media print{.hero,.hero p,.hero strong,.case small{color:black}.grid{display:block}.cta{display:none}}
 </style>
-</head>
-<body>
+<style>
+.ar-nav,.ar-nav *{box-sizing:border-box}.ar-nav{font:600 .91rem/1.45 system-ui,sans-serif;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;padding:18px max(5%,calc((100% - 1180px)/2));background:#f8f5ee;color:#490e60;border-bottom:1px solid #490e6029}.ar-nav a{color:inherit;text-decoration:none}.ar-nav .ar-logo{font:700 2.15rem/1 Georgia,serif;letter-spacing:-.08em;display:flex;align-items:center;gap:.45rem}.ar-logo img{width:37px;height:37px}.ar-links{display:flex;flex-wrap:wrap;gap:.5rem 1.15rem;align-items:center}.ar-nav a[aria-current],.ar-nav a:hover{text-decoration:underline;text-underline-offset:.4em;text-decoration-color:#aa5329;text-decoration-thickness:2px}.ar-nav .ar-talk{border:1px solid;padding:.4rem .8rem;border-radius:2rem}.ar-nav a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:720px){.ar-nav{padding:14px 5%;font-size:.84rem}.ar-links{gap:.65rem .95rem}.ar-nav .ar-talk{padding:0;border:none}}@media print{.ar-nav{display:none}}
+</style><style>
+body{background:#f8f5ee;color:#2c1933;font:1rem/1.55 system-ui,sans-serif;margin:0}main{max-width:1180px;width:90%;margin:auto;padding:clamp(2rem,4vw,4rem) 0}
+main h1,main h2,main h3{font-family:Georgia,serif;line-height:1.08;letter-spacing:-.038em;font-weight:400;color:#490e60;text-wrap:balance}
+main h1{font-size:clamp(2.35rem,5.25vw,4.9rem);max-width:26ch;margin:.55rem 0 1.1rem}
+main h2{font-size:clamp(1.48rem,2.4vw,2.1rem);margin:.35rem 0 .7rem}main h3{font-size:1.55rem}
+main>p:not(.eyebrow){font-size:1.06rem;max-width:76ch}main a,main summary,#mode{color:#490e60}main p,footer{color:#554558}
+main section,.legacy{background:#fffdfa;border:1px solid #e4dacf;border-radius:1rem;padding:clamp(1.15rem,2.55vw,2.1rem);margin-top:1.2rem}
+main section.hero{background:#490e60;color:#fffaf1;border:none}main .hero strong,main .hero h2{color:#f2ae80}.hero .bar{background:#75418a}.hero .bar div{background:#f2ae80}main .hero p,main .case small{color:#f8f5ee}.case{border-color:#93679d}
+main .box,main .metric{background:#f5eee4}main .metric b{color:#490e60}main .metric{border-top:3px solid #c46c3a}main input,main select{border:1px solid #bbaeba;border-radius:.55rem;background:white;color:#2c1933;max-width:100%;font:inherit;padding:.65rem}main button,main .cta{font:600 .93rem/1.4 system-ui,sans-serif;border:1px solid #66406f;border-radius:2rem;padding:.7rem 1.15rem;color:#490e60;background:transparent;cursor:pointer}
+main button:hover,main summary:hover{color:#973f16}main .primary,main #clear,main .cta{background:#490e60;color:#fffaf1;border-color:#490e60}main .primary:hover,main #clear:hover,main .cta:hover{background:#632477;color:white}
+main .eyebrow{font:700 .8rem/1.5 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#914720;margin:0}main .eyebrow:before{content:"";display:inline-block;width:2rem;height:2px;vertical-align:middle;background:#ba5e2c;margin-right:.65rem}main .related{border:0;background:#f2e3d3}main .related a{display:inline-block;margin:.35rem 1.3rem .35rem 0;font-weight:650}main a{text-underline-offset:.23em}
+main :focus-visible{outline:3px solid #b25929;outline-offset:3px}main details{margin-block:1rem}main summary{cursor:pointer;font-weight:650}main article{min-width:0}main section{overflow-wrap:anywhere}main .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem}main button:disabled{opacity:.5}
+@media(max-width:620px){main{width:92%}main h1{font-size:2.28rem}main button{font-size:.87rem}main input,main select{font-size:16px}}@media print{main{width:100%;padding:0}main section.hero,main .hero p,main .hero h2,main .hero strong,main .case small{background:white;color:black}button,main .related{display:none!important}}
+</style></head>
+<body><div class="ar-nav" role="navigation" aria-label="Outils Arivoli"><a href="/" class="ar-logo"><img src="/assets/arivoli.svg" alt="">arivoli</a><div class="ar-links"><a href="/tracking-health/">Tracking Health</a><a href="/data-health/">Data Health</a><a href="/growth-check/" aria-current="page">Growth Check</a><a href="/planning/">Planning</a><a href="/demo/">Démo</a><a href="/insights/">Insights</a></div><a class="ar-talk" href="https://www.linkedin.com/in/gilbertmaury/">Parler à Gilbert</a></div>
   <main>
     
-<header><a href="/">← Arivoli</a><span>Growth Check</span></header>
+<p class="eyebrow">Growth Check · Budget</p>
 <h1>Quel budget média pour augmenter votre chiffre d’affaires de <span id="headline">20 %</span> ?</h1>
 <p>Partez de vos ventes réelles, tous canaux confondus. Comparez deux périodes de même durée sur un même marché, par exemple deux mois de décembre.</p>
 <div class="grid"><section aria-label="Objectif">
@@ -87,7 +103,7 @@ main{max-width:70rem}header,.row{display:flex;justify-content:space-between;alig
       <input id="sales2" type="number" step="0.01" data-demo="32000"  autocomplete="off">
       <h2>Seuil et contribution</h2><p id="result" aria-live="polite" style="white-space:pre-line"></p><div id="discussion" hidden><p id="assumptions"></p></div></details></section>
 <footer> Les valeurs restent dans cet onglet, sans envoi ni sauvegarde.</footer>
-  </main>
+  <section class="related"><p class="eyebrow">Pour aller plus loin</p><h2>Pouvez-vous vous fier aux ventes mesurées ?</h2><a href="/tracking-health/">Vérifier les tags du site →</a><a href="/priorites.html#projection">Découvrir la méthode →</a></section></main>
   <script>
     const fields = document.querySelectorAll('[data-demo]');
     const mode = document.getElementById('mode');

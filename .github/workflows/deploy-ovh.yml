@@ -88,6 +88,9 @@ jobs:
             -o ConnectTimeout=15 \
             -P 22 arivolifth@ftp.cluster129.hosting.ovh.net <<'SFTP'
           cd www
+          -mkdir tracking-health
+          put tracking-health/index.html tracking-health/.index.html.upload
+          rename tracking-health/.index.html.upload tracking-health/index.html
           -mkdir growth-check
           put growth-check/index.html growth-check/.index.html.upload
           rename growth-check/.index.html.upload growth-check/index.html
@@ -150,7 +153,7 @@ jobs:
       - name: Vérifier le site publié
         if: steps.config.outputs.ready == 'true'
         run: |
-          for page in growth-check/index.html data-health/index.html planning/assets/* planning/index.html demo/index.html index.html priorites.html gilbert-maury.html {en,zh}/{index,priorites,gilbert-maury}.html assets/cohorte.js assets/editorial.css assets/insights.{css,js} insights/*.html {en,zh}/insights/*.html robots.txt sitemap.xml; do
+          for page in tracking-health/index.html growth-check/index.html data-health/index.html planning/assets/* planning/index.html demo/index.html index.html priorites.html gilbert-maury.html {en,zh}/{index,priorites,gilbert-maury}.html assets/cohorte.js assets/editorial.css assets/insights.{css,js} insights/*.html {en,zh}/insights/*.html robots.txt sitemap.xml; do
             public_path="$page"
             public_path="${page%index.html}"
             curl --location --fail --silent --show-error --max-time 25 "https://arivoli.fr/$public_path?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/live.html"
