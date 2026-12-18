@@ -1,221 +1,53 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Tracking Health · Vérifier les tags GA4, Google Ads et Meta | Arivoli</title><link rel="canonical" href="https://arivoli.fr/tracking-health/"><link rel="icon" href="/assets/arivoli.svg"><meta name="description" content="Comparez les événements GA4, Meta et Google Ads observés dans votre navigateur. Diagnostic de parcours e-commerce à partir d’une capture HAR locale.">
-<style>
-.ar-nav,.ar-nav *{box-sizing:border-box}.ar-nav{font:600 .91rem/1.45 system-ui,sans-serif;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;padding:18px max(5%,calc((100% - 1180px)/2));background:#f8f5ee;color:#490e60;border-bottom:1px solid #490e6029}.ar-nav a{color:inherit;text-decoration:none}.ar-nav .ar-logo{font:700 2.15rem/1 Georgia,serif;letter-spacing:-.08em;display:flex;align-items:center;gap:.45rem}.ar-logo img{width:37px;height:37px}.ar-links{display:flex;flex-wrap:wrap;gap:.5rem 1.15rem;align-items:center}.ar-nav a[aria-current],.ar-nav a:hover{text-decoration:underline;text-underline-offset:.4em;text-decoration-color:#aa5329;text-decoration-thickness:2px}.ar-nav .ar-talk{border:1px solid;padding:.4rem .8rem;border-radius:2rem}.ar-nav a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-@media(max-width:720px){.ar-nav{padding:14px 5%;font-size:.84rem}.ar-links{gap:.65rem .95rem}.ar-nav .ar-talk{padding:0;border:none}}@media print{.ar-nav{display:none}}
-</style><style>
-body{background:#f8f5ee;color:#2c1933;font:1rem/1.55 system-ui,sans-serif;margin:0}main{max-width:1180px;width:90%;margin:auto;padding:clamp(2rem,4vw,4rem) 0}
-main h1,main h2,main h3{font-family:Georgia,serif;line-height:1.08;letter-spacing:-.038em;font-weight:400;color:#490e60;text-wrap:balance}
-main h1{font-size:clamp(2.35rem,5.25vw,4.9rem);max-width:26ch;margin:.55rem 0 1.1rem}
-main h2{font-size:clamp(1.48rem,2.4vw,2.1rem);margin:.35rem 0 .7rem}main h3{font-size:1.55rem}
-main>p:not(.eyebrow){font-size:1.06rem;max-width:76ch}main a,main summary,#mode{color:#490e60}main p,footer{color:#554558}
-main section,.legacy{background:#fffdfa;border:1px solid #e4dacf;border-radius:1rem;padding:clamp(1.15rem,2.55vw,2.1rem);margin-top:1.2rem}
-main section.hero{background:#490e60;color:#fffaf1;border:none}main .hero strong,main .hero h2{color:#f2ae80}.hero .bar{background:#75418a}.hero .bar div{background:#f2ae80}main .hero p,main .case small{color:#f8f5ee}.case{border-color:#93679d}
-main .box,main .metric{background:#f5eee4}main .metric b{color:#490e60}main .metric{border-top:3px solid #c46c3a}main input,main select{border:1px solid #bbaeba;border-radius:.55rem;background:white;color:#2c1933;max-width:100%;font:inherit;padding:.65rem}main button,main .cta{font:600 .93rem/1.4 system-ui,sans-serif;border:1px solid #66406f;border-radius:2rem;padding:.7rem 1.15rem;color:#490e60;background:transparent;cursor:pointer}
-main button:hover,main summary:hover{color:#973f16}main .primary,main #clear,main .cta{background:#490e60;color:#fffaf1;border-color:#490e60}main .primary:hover,main #clear:hover,main .cta:hover{background:#632477;color:white}
-main .eyebrow{font:700 .8rem/1.5 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#914720;margin:0}main .eyebrow:before{content:"";display:inline-block;width:2rem;height:2px;vertical-align:middle;background:#ba5e2c;margin-right:.65rem}main .related{border:0;background:#f2e3d3}main .related a{display:inline-block;margin:.35rem 1.3rem .35rem 0;font-weight:650}main a{text-underline-offset:.23em}
-main :focus-visible{outline:3px solid #b25929;outline-offset:3px}main details{margin-block:1rem}main summary{cursor:pointer;font-weight:650}main article{min-width:0}main section{overflow-wrap:anywhere}main .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem}main button:disabled{opacity:.5}
-@media(max-width:620px){main{width:92%}main h1{font-size:2.28rem}main button{font-size:.87rem}main input,main select{font-size:16px}}@media print{main{width:100%;padding:0}main section.hero,main .hero p,main .hero h2,main .hero strong,main .case small{background:white;color:black}button,main .related{display:none!important}}
-</style><style>
-*{box-sizing:border-box}.work{display:grid;grid-template-columns:1.08fr 1fr;gap:1.15rem}.work>*{min-width:0}label{display:block;font-weight:650;margin-block:1rem .35rem}input,select{width:100%}input::file-selector-button{border:0;background:#f4e7d8;color:#490e60;border-radius:1.2rem;padding:.5rem .85rem;font-weight:600;cursor:pointer}main .work .hero button{background:#f2ae80;color:#490e60}main .work .hero h2{font-size:clamp(1.9rem,3.2vw,3rem)}.hero p{max-width:44ch}.trace{display:flex;align-items:end;gap:5%;height:64px;border-bottom:1px solid #f8f5ee60;margin:1.6rem 0}.trace i{flex:1;background:#f2ae80;height:30%;border-radius:4px 4px 0 0}.trace i:nth-child(3n){height:55%}.trace i:nth-child(5n){height:80%}.trace i:last-child{height:100%;background:#fff2db}
-.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;text-align:left;font-size:.92rem}th,td{padding:.75rem;min-width:6rem;border-bottom:1px solid #e1d4ce}th{background:#490e60;color:#fffdfa}td:last-child{min-width:10rem}article{border-top:1px solid #c9b8cb;margin-top:1.3rem}li{margin:.5rem 0}.mono{font: .9rem/1.6 ui-monospace,monospace;color:#490e60}#report{scroll-margin:1rem}#msg,.alert{color:#8c3d17}#msg:empty{margin:0}.work .row{margin-top:1rem}.row h2{margin:0}#report>.eyebrow{margin:1rem 0}main .row h3{margin:1rem 0 0}#report article button{padding:.45rem .8rem;font-size:.81rem}main details summary{padding:.2rem 0}#report .row{margin-top:.7rem}
-@media(max-width:800px){.work{grid-template-columns:1fr}.trace{display:none}}@media print{.work,.help,main>p{display:none}main h1{font-size:2rem}.scroll{overflow:visible}th,td,td:last-child{font-size:9pt;min-width:0;color:black;padding:.3rem;overflow-wrap:anywhere}table{table-layout:fixed}article{break-inside:avoid}}</style></head>
-<body><div class="ar-nav" role="navigation" aria-label="Outils Arivoli"><a href="/" class="ar-logo"><img src="/assets/arivoli.svg" alt="">arivoli</a><div class="ar-links"><a href="/tracking-health/" aria-current="page">Tracking Health</a><a href="/data-health/">Data Health</a><a href="/growth-check/">Growth Check</a><a href="/planning/">Planning</a><a href="/demo/">Démo</a><a href="/insights/">Insights</a></div><a class="ar-talk" href="https://www.linkedin.com/in/gilbertmaury/">Parler à Gilbert</a></div><main><p class="eyebrow">Tracking Health · Collecte</p>
-<h1>Vos ventes sont-elles comptées deux fois ?</h1>
-<p>Suivez une visite du premier affichage à l’achat. Repérez les événements répétés, les écarts de montant et les paramètres perdus entre votre boutique, GA4, Google Ads et Meta.</p>
-<div class="work"><section><h2>Analyser un parcours</h2><label for="mode">Scénario enregistré</label><select id="mode"><option>Avant choix</option><option>Refus</option><option selected>Acceptation</option><option>Revisite</option></select>
-<label for="file">Capture réseau HAR · 40 Mio maximum</label><input id="file" type="file" accept=".har,.json"><p>Le fichier reste dans cet onglet. Une nouvelle capture remplace celle du même scénario. Les exemples sont effacés au premier import.</p><div class="row"><a href="#guide">Comment créer une capture ?</a><button id="reset">Tout effacer</button></div><p role="status" id="msg"></p></section>
-<section class="hero"><h2>Une commande.<br>Deux envois à GA4.</h2><p>Une boutique fictive envoie deux fois le même achat de 120 € à GA4. Meta reçoit 99 €. Avant de modifier le budget, que faut-il vérifier ?</p><div class="trace" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="demo">Voir le cas fictif →</button><p>Sans compte · Sans connexion aux régies</p></section></div>
-<section><div class="row"><h2>Rapport de collecte</h2><button id="print" hidden>Imprimer la synthèse</button></div><div id="report" aria-live="polite"></div></section>
-<section class="help" id="guide"><h2>Préparer le test dans Chrome</h2>
-<ol><li>Sur un site que vous êtes autorisé à tester, ouvrez une fenêtre privée, puis les outils de développement (F12). Dans <b>Réseau / Network</b>, activez <b>Conserver le journal / Preserve log</b> et videz le journal.</li>
-<li>Ouvrez la page de départ. Pour « Avant choix », arrêtez-vous avant toute interaction avec la bannière. Pour « Refus » et « Acceptation », recommencez avec un profil vierge, faites votre choix puis videz le journal et rechargez la page. Pour « Revisite », revenez dans le même profil après acceptation.</li>
-<li>Rejouez le même parcours, par exemple fiche produit puis panier. Réservez les achats à un environnement de test autorisé, avec des données fictives. Ne saisissez ni identifiants ni coordonnées bancaires.</li>
-<li>Exportez le journal HAR assaini, sans données sensibles. Même assaini, un HAR peut contenir des URL et des données personnelles. Gardez-le sur votre poste et supprimez-le après le test.</li>
-<li>Choisissez le scénario et ouvrez son fichier ci-dessus. Ajoutez les autres captures du même site pour comparer les résultats.</li></ol>
-<p>Pour un premier contrôle Google à partir d’une URL, <a href="https://tagassistant.google.com/" target="_blank" rel="noopener noreferrer">ouvrir Google Tag Assistant ↗</a>. Saisissez votre adresse chez Google. Le rapport Arivoli compare les captures que vous importez ici.</p><details><summary>Que peut-on conclure ?</summary><p>Le rapport lit les requêtes navigateur reconnues, les identifiants de destination visibles, les redirections avec UTM et les délais depuis la première requête. Deux envois ne prouvent pas deux ventes attribuées. Vérifiez le traitement dans les régies, les conversions côté serveur et la déduplication avec les équipes.</p><p>Les signaux Google sans cookies restent possibles après un refus. Le scénario est déclaré manuellement et le HAR assaini peut masquer les cookies. Ce rapport ne certifie pas la conformité du consentement.</p><p>Les rapprochements de valeur, devise et première référence comparent une seule paire d’événements de même étape à moins de dix secondes. Les envois identiques d’une même transaction à une même destination en moins de 1,5 s comptent pour un seul achat dans cette comparaison. Les domaines personnalisés, envois chiffrés ou formats différents peuvent échapper au contrôle.</p></details></section>
-<section class="related"><p class="eyebrow">Pour aller plus loin</p><h2>L’écart change-t-il la décision ?</h2><a href="/priorites.html#fiabilite">Ma méthode de vérification →</a><a href="/data-health/">Rapprocher les campagnes →</a><a href="/insights/roas-ventes.html">ROAS en hausse, ventes stables →</a></section></main>
-<script>function inspectHAR(har){
- const entries=har?.log?.entries;
- if(!Array.isArray(entries)||!entries.length||entries.length>60000)throw Error('Choisissez un HAR contenant entre 1 et 60 000 requêtes.');
- const signals=[],tags=new Set(),problems=new Set(),seen=new Map(),sales=new Map(),dates=new Map();
- let redirects=0,ignored=0,storage=false,scope='',start=Infinity;
- const cut=v=>String(v||'').trim().slice(0,100);
- const code=v=>/^[\w.-]{1,60}$/.test(v||'')?v:'non lisible';
- const utms=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
- for(const row of entries){
- const r=row?.request;if(typeof r?.url!=='string')continue;
- let url;try{url=new URL(r.url)}catch{continue}
- const host=url.hostname,path=url.pathname,params=url.searchParams,status=Number(row.response?.status)||0;
- const t=Date.parse(row.startedDateTime);
- if(Number.isFinite(t))start=Math.min(start,t);
- const doc=row._resourceType==='document'||/^text\/html/i.test(row.response?.content?.mimeType||'');
- if(doc&&!scope)scope=host;
- const to=row.response?.redirectURL;
- if(to&&status>=300&&status<400&&utms.some(k=>params.has(k))){
- try{const dest=new URL(to,url);redirects++;
- const lost=utms.filter(k=>params.has(k)&&dest.searchParams.get(k)!==params.get(k));
- if(lost.length)problems.add('Redirection • paramètres absents ou modifiés à l’étape suivante — '+lost.join(', ')+'. Vérifier si la collecte a déjà eu lieu.')}catch{}
- }
- for(const cookie of [...(Array.isArray(r.cookies)?r.cookies:[]),...(Array.isArray(row.response?.cookies)?row.response.cookies:[])]){
- if(/^(_ga($|_)|_gcl_|_fb[pc]$)/.test(cookie?.name||''))storage=true;
- }
- if(r.method==='OPTIONS')continue;
- const tag=/(^|\.)googletagmanager\.com$/.test(host);
- const ga=/(^|\.)(google-analytics\.com|analytics\.google\.com)$/.test(host);
- const ads=/(^|\.)(googleadservices\.com|doubleclick\.net|google\.com|google\.[a-z]{2}|google\.co\.uk)$/.test(host);
- const meta=/(^|\.)facebook\.com$/.test(host);
- if(tag&&/^\/(gtm\.js|gtag\/js|gtag\/destination)$/.test(path)){
- const id=code(params.get('id'));tags.add((path==='/gtm.js'?'GTM':'Google tag')+' · '+id);
- if(status>=400||!status)problems.add('Chargement du script Google à vérifier • '+id);
- continue}
- if(host==='connect.facebook.net'&&path.endsWith('/fbevents.js')){tags.add('Meta Pixel · script');if(status>=400||!status)problems.add('Chargement du script Meta à vérifier');continue}
- const isGA=ga&&/^\/(g\/|j\/|mp\/)?collect\/?$/.test(path);
- const isMeta=meta&&/^\/tr\/?$/.test(path);
- const adMatch=ads&&path.match(/^\/(?:pagead\/(?:1p-)?(?:conversion|viewthroughconversion|user-list)|ccm\/collect)(?:\/(\d+))?\/?$/);
- if(!isGA&&!isMeta&&!adMatch){if(/\/g\/collect$/.test(path))ignored++;continue}
- const body=r.postData;
- let chunks=[''];
- if(typeof body?.text==='string'&&body.text){
- if(/^\s*[{[]/.test(body.text)){ignored++;continue}
- chunks=body.text.split(/\r?\n/).filter(Boolean);
- }else if(Array.isArray(body?.params))for(const p of body.params)if(p?.name)params.set(p.name,p.value||'');
- if(chunks.length>500||signals.length+chunks.length>15000)throw Error('Capture trop dense. Isolez un parcours plus court.');
- for(const chunk of chunks){
- const p=new URLSearchParams(params);for(const [k,v] of new URLSearchParams(chunk))p.set(k,v);
- const get=(...ks)=>cut(ks.map(k=>p.get(k)).find(v=>v!=null&&v!==''));
- const network=isMeta?'Meta':isGA?'GA4':'Google Ads';
- const id=code(isMeta?get('id'):isGA?get('tid'):adMatch[1]?'AW-'+adMatch[1]:get('tid','id'));
- const name=code(isMeta?get('ev'):isGA?get('en'):get('en','event')||'signal_ads');
- if(isGA&&!/^G-/.test(id)&&!path.includes('/g/')){ignored++;continue}
- const stages={page_view:'Page',PageView:'Page',view_item_list:'Liste',view_item:'Produit',ViewContent:'Produit',add_to_cart:'Panier',AddToCart:'Panier',begin_checkout:'Paiement',InitiateCheckout:'Paiement',purchase:'Achat',Purchase:'Achat'};
- const stage=Object.hasOwn(stages,name)?stages[name]:'Autre';
- const price=get('epn.value','ep.value','cd[value]','value'),currency=get('cu','ep.currency','cd[currency]','currency').toUpperCase();
- const money=price!==''&&Number.isFinite(Number(price))?Number(price):null;
- const order=get('ep.transaction_id','epn.transaction_id','cd[order_id]','oid','order_id');
- const item=get('pr1'),product=isGA?(item.match(/(?:^|~)id([^~]+)/)?.[1]||get('ep.item_id')):get('cd[content_ids]','cd[contents]','item_id');
- let sku=product;
- if(isMeta&&product){try{const arr=JSON.parse(product);sku=Array.isArray(arr)&&arr.length===1?String(arr[0]?.id??arr[0]):''}catch{sku=''}}
- if(isGA&&p.has('pr2'))sku='';
- const notes=[];
- if(status>=400||!status)notes.push(status?'HTTP '+status:'Réponse non confirmée');
- if(id==='non lisible'||name==='non lisible')notes.push('Identifiant ou événement non lisible');
- if(stage==='Achat'){
- if(money===null||money<0)notes.push('Valeur d’achat à vérifier');
- if(!/^[A-Z]{3}$/.test(currency))notes.push('Devise absente ou invalide');
- if(isGA&&!order)notes.push('Identifiant de transaction absent');
- }
- if((isGA||isMeta)&&['Produit','Panier','Paiement','Achat'].includes(stage)&&!product)notes.push('Référence produit non observée');
- if(money!==null&&!currency&&stage!=='Achat')notes.push('Montant sans devise');
- const label=get('label'),evt=get('eid','eventID','event_id');
- const group=JSON.stringify([network,id,name,label,order,evt,product,money,currency,get('dl')]);
- const prev=seen.get(group);
- if(prev!=null&&Math.abs(t-prev)<1500)notes.push('Répétition en moins de 1,5 s à vérifier');
- seen.set(group,t);
- if(stage==='Achat'&&order){
- const key=JSON.stringify([network,id,order]);
- if(sales.has(key))notes.push('Même transaction déjà observée pour cette destination');
- sales.set(key,true);
- }
- const signal={orderKey:order,network,id,name,stage,t,money,currency:/^[A-Z]{3}$/.test(currency)?currency:'',status,notes,sku,product:!!product,order:!!order,consent:code(get('gcs','gcd'))};
- signals.push(signal);tags.add(network+' · '+id);
- if(!dates.has(network)||dates.get(network)>t)dates.set(network,t);
- }
- }
- signals.sort((a,b)=>a.t-b.t);
- for(const stage of ['Produit','Panier','Paiement','Achat']){
- const list=signals.filter(x=>x.stage===stage),unique=n=>{
- const matches=list.filter(x=>x.network===n);
- if(stage!=='Achat'||matches.length<2||!matches[0].orderKey)return matches;
- const first=matches[0];
- return matches.every(x=>x.orderKey===first.orderKey&&x.id===first.id&&x.money===first.money&&x.currency===first.currency&&x.sku===first.sku&&Math.abs(x.t-first.t)<1500)?[first]:matches;
- },a=unique('GA4'),b=unique('Meta');
- if(a.length===1&&b.length===1&&Math.abs(a[0].t-b[0].t)<10000){
- if(a[0].sku&&b[0].sku&&a[0].sku!==b[0].sku)problems.add(stage+' • références produit différentes entre GA4 et Meta. Vérifier la correspondance des catalogues.');
- if(a[0].currency&&b[0].currency&&a[0].currency!==b[0].currency)problems.add(stage+' • devises différentes entre GA4 et Meta.');
- if(a[0].money!==null&&b[0].money!==null&&Math.abs(a[0].money-b[0].money)>.005)problems.add(stage+' • montants différents entre GA4 et Meta. Vérifier taxes, frais et périmètre.');
- }
- }
- if(ignored)problems.add(ignored+' requête(s) de collecte non interprétée(s), notamment format ou domaine personnalisé.');
- if(!signals.length)problems.add('Aucun événement reconnu. Vérifiez le périmètre, le consentement et les relais serveur avant de conclure.');
- for(const s of signals){delete s.sku;delete s.orderKey;}
- return {scope,tags:[...tags],signals,problems:[...problems],storage,redirects,start};
-}
-const get=id=>document.getElementById(id);
-const modes=['Avant choix','Refus','Acceptation','Revisite'];
-const reports=new Map(),seq=new Map();
-let example=false;
-const node=(tag,value,cls)=>{const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n};
-const money=s=>s.money==null?'—':s.money.toLocaleString('fr-FR',{maximumFractionDigits:4})+' '+s.currency;
-const elapsed=(s,r)=>Number.isFinite(s.t-r.start)?((s.t-r.start)/1000).toFixed(2)+' s':'—';
-function table(headers,rows){
- const box=node('div',null,'scroll'),t=node('table'),h=node('thead'),b=node('tbody');
- box.tabIndex=0;
- const row=(vals,head)=>{const tr=node('tr');for(const v of vals)tr.append(node(head?'th':'td',v));return tr};
- h.append(row(headers,true));for(const vals of rows)b.append(row(vals,false));t.append(h,b);box.append(t);return box
-}
-function points(m,r){
- const issues=[...new Set([...r.problems,...r.signals.flatMap(s=>s.notes.map(v=>s.network+' · '+s.name+' — '+v))])];
- if((m===modes[0]||m===modes[1])&&r.signals.length)issues.push('Signaux avant accord ou après refus. Contrôlez l’état du consentement et distinguez les pings sans cookies des événements complets.');
- return issues;
-}
-function draw(){
- const area=get('report');area.replaceChildren();get('print').hidden=!reports.size;
- if(!reports.size){area.append(node('p','Chargez une capture ou essayez l’exemple pour voir le rapport.'));return}
- area.append(node('p',example?'Démonstration · boutique fictive':'Analyse locale · scénarios déclarés par vos soins','eyebrow'));
- const data=modes.filter(m=>reports.has(m));
- const scopes=new Set(data.map(m=>reports.get(m).scope).filter(Boolean));
- if(scopes.size>1)area.append(node('p','Plusieurs domaines de départ. Vérifiez que les captures sont comparables.','alert'));
- const count=(r,n)=>r.signals.filter(x=>x.network===n).length;
- area.append(table(['Parcours','GA4','Google Ads','Meta','Points à vérifier'],data.map(m=>{const r=reports.get(m);return [m,...['GA4','Google Ads','Meta'].map(n=>count(r,n)),points(m,r).length]})));
- area.append(node('p','Nombre de signaux réseau reconnus, y compris les tentatives en erreur. Zéro signifie « non observé dans la capture ».'));
- for(const m of data){
- const r=reports.get(m),part=node('article');
- const head=node('div',null,'row');head.append(node('h3',m+(r.scope?' · '+r.scope:'')));
- const remove=node('button','Retirer');remove.onclick=()=>{reports.delete(m);draw()};head.append(remove);part.append(head);
- part.append(node('p',r.tags.join('   •   ')||'Aucune destination reconnue','mono'));
- const list=node('ul');
- const issues=points(m,r);
- for(const v of issues.slice(0,20))list.append(node('li',v));
- if(issues.length>20)list.append(node('li','Et '+(issues.length-20)+' autres points. Consultez les requêtes.'));
- if(!issues.length)part.append(node('p','Aucun écart relevé par les contrôles exécutés sur ces requêtes.'));
- else part.append(list);
- part.append(node('p',(r.storage?'Nom de cookie de mesure visible.':'Cookies de mesure non observés ou retirés du HAR.')+' '+r.redirects+' redirection(s) avec UTM contrôlée(s).'));
- if(r.signals.length){
- const d=node('details'),stages=['Page','Liste','Produit','Panier','Paiement','Achat'];
- const summary=node('summary','Voir les étapes et les requêtes ('+r.signals.length+')');
- d.append(summary,table(['Étape','GA4','Meta'],stages.map(stage=>[stage,...['GA4','Meta'].map(n=>r.signals.filter(x=>x.network===n&&x.stage===stage).length)])));
- const dest=node('div'),more=node('button','Afficher la suite');let limit=0;
- const fill=()=>{const slice=r.signals.slice(limit,limit+100);limit+=slice.length;
- dest.append(table(['Délai','Destination','Événement','Montant','HTTP','Vérifications'],slice.map(s=>[elapsed(s,r),s.network+' · '+s.id,s.name,money(s),s.status||'—',[...s.notes,...(s.product?['Produit renseigné']:[]),...(s.order?['Transaction renseignée']:[]),...(s.consent!=='non lisible'?['Signal de consentement '+s.consent]:[])].join(' · ')||'—'])));more.hidden=limit>=r.signals.length};
- more.onclick=fill;d.ontoggle=()=>{if(d.open&&!limit)fill()};d.append(dest,more);part.append(d)
- }
- area.append(part);
- }
-}
-function reset(){
- for(const m of modes)seq.set(m,(seq.get(m)||0)+1);
- example=false;reports.clear();get('file').value='';get('msg').textContent='';draw()
-}
-get('reset').onclick=reset;
-get('print').onclick=()=>window.print();
-get('file').onchange=async e=>{
- const f=e.target.files[0],m=get('mode').value;if(!f)return;
- if(example)reset();
- const id=(seq.get(m)||0)+1;seq.set(m,id);reports.delete(m);draw();
- get('file').value='';get('msg').textContent='Lecture locale…';
- try{
- if(f.size>40*1024*1024)throw Error('Fichier trop lourd. Limitez la capture à 40 Mio.');
- const raw=await f.text();if(seq.get(m)!==id)return;
- const r=inspectHAR(JSON.parse(raw.replace(/^\uFEFF/,'')));reports.set(m,r);get('msg').textContent=m+' · capture analysée. Vous pouvez ajouter un autre scénario.';draw();
- }catch(err){if(seq.get(m)===id)get('msg').textContent=err instanceof SyntaxError?'Ce fichier ne contient pas de HAR JSON valide.':err.message}
-};
-function sample(){
- const make=(urls)=>({log:{entries:urls.map((url,i)=>({startedDateTime:new Date(1000+i*350).toISOString(),request:{url},response:{status:200},_resourceType:i?'other':'document'}))}});
- const home='https://boutique.example/',g='https://www.google-analytics.com/g/collect?tid=G-DEMO&en=',fb='https://www.facebook.com/tr/?id=123456&ev=';
- const buy=g+'purchase&ep.transaction_id=TEST&cu=EUR&epn.value=120&pr1=idP1';
- return [make([home,g+'page_view&gcs=G100']),make([home,'https://www.googletagmanager.com/gtm.js?id=GTM-DEMO',g+'page_view',fb+'PageView',g+'view_item&pr1=idP1',fb+'ViewContent&cd[content_ids]=%5B%22P1%22%5D','https://www.googleadservices.com/pagead/conversion/12345/?label=test',buy,buy,fb+'Purchase&cd[value]=99&cd[currency]=EUR&cd[content_ids]=%5B%22P1%22%5D'])];
-}
-get('demo').onclick=()=>{reset();example=true;const samples=sample();[1,2].forEach((v,i)=>reports.set(modes[v],inspectHAR(samples[i])));draw();get('report').scrollIntoView({block:'start'})};
-draw();</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracking Health · Audit des tags et du dataLayer | Arivoli</title>
+  <meta name="description" content="Vérifiez les tags analytics et publicitaires, le consentement et le dataLayer de votre site avec Arivoli Audit Tag.">
+  <link rel="canonical" href="https://arivoli.fr/tracking-health/">
+  <link rel="icon" href="/assets/arivoli.svg">
+  <link rel="stylesheet" href="/assets/editorial.css">
+  <style>
+    .audit-tools { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; padding-block: .6rem; }
+    .audit-tools h1 { margin: 0; font: 600 1rem/1.5 system-ui, sans-serif; letter-spacing: normal; }
+    .audit-frame { display: block; width: 100%; height: 85vh; height: 85svh; border: 0; }
+    footer nav { gap: .7rem 1.4rem; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#audit">Aller à l’audit</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="Arivoli, accueil"><img src="/assets/arivoli.svg" width="40" height="40" alt="">arivoli</a>
+      <nav aria-label="Navigation principale">
+        <a href="/">Accueil</a>
+        <a href="/priorites.html">Méthodes</a>
+        <a href="/insights/">Insights</a>
+        <a href="/gilbert-maury.html">Gilbert Maury</a>
+        <a href="/#diagnostics">Outils</a>
+      </nav>
+    </div>
+  </header>
+  <main id="audit">
+    <div class="wrap audit-tools">
+      <h1>Tracking Health</h1>
+      <a href="https://arivoli-audit-tag.ai.studio/" target="_blank" rel="noopener">Ouvrir l’audit dans un nouvel onglet</a>
+    </div>
+    <iframe class="audit-frame" src="https://arivoli-audit-tag.ai.studio/" title="Arivoli Audit Tag — audit des tags et du dataLayer"></iframe>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <a href="/">Gilbert Maury · Arivoli</a>
+      <nav aria-label="Contenus et outils Arivoli">
+        <a href="/insights/diagnostic.html">Diagnostic e-commerce</a>
+        <a href="/priorites.html#fiabilite">Qualité des données</a>
+        <a href="/data-health/">Data Health</a>
+        <a href="/growth-check/">Growth Check</a>
+        <a href="/planning/">Planning</a>
+        <a href="/demo/">Arbitrage</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
