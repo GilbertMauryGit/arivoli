@@ -59,7 +59,7 @@ main :focus-visible{outline:3px solid #b25929;outline-offset:3px}main details{ma
     
 <p class="eyebrow">Growth Check · Budget</p>
 <h1>Quel budget média pour augmenter votre chiffre d’affaires de <span id="headline">20 %</span> ?</h1>
-<p>Partez de vos ventes réelles, tous canaux confondus. Comparez deux périodes de même durée sur un même marché, par exemple deux mois de décembre.</p>
+<p>Dans cet exemple fictif, 100 000 € de média accompagnent 1 million d’euros de ventes nettes. Modifiez l’objectif ou les montants pour voir combien rapporte chaque euro supplémentaire lorsque les rendements diminuent.</p>
 <div class="grid"><section aria-label="Objectif">
 <div id="mode" role="status"></div>
 <label for="growth">Hausse du CA visée (%)</label><input id="growth" type="number" step="0.01" min="0" max="500" data-demo="20" autocomplete="off"><label for="revenue">CA net HT de référence (€)</label><input id="revenue" type="number" step="0.01" min="0.01" max="1000000000000" data-demo="1000000" autocomplete="off"><label for="spend">Budget média de référence (€)</label><input id="spend" type="number" step="0.01" min="0.01" max="1000000000000" data-demo="100000" autocomplete="off">
@@ -80,12 +80,12 @@ main :focus-visible{outline:3px solid #b25929;outline-offset:3px}main details{ma
     
 <p>Calcul local, sans inscription. Les chiffres restent dans cet onglet.</p></section>
 <div><section class="hero" aria-live="polite" aria-label="Budgets simulés">
-<h2 id="target"></h2><p style="margin-bottom:0">Budget média total simulé</p><strong id="range"></strong><p id="gap"></p><div id="cases"></div><p id="note"></p></section>
+<h2 id="target"></h2><p style="margin-bottom:0">ROAS marginal de la hausse · scénario intermédiaire</p><strong id="range"></strong><p id="plan"></p><figure id="curveBox" hidden style="margin:1rem 0"><svg id="responseCurve" viewBox="0 0 400 155" role="img" aria-label="Courbe de réponse du chiffre d’affaires au budget média, du budget actuel au budget cible" style="display:block;width:100%;max-width:34rem"></svg><figcaption>Budget média en abscisse · chiffre d’affaires en ordonnée</figcaption></figure><p id="gap"></p><div id="cases"></div><p id="note"></p></section>
 <section><h2>La croissance finance-t-elle le budget ?</h2><p id="margin"></p><button id="refine">Préciser ma marge</button></section></div></div>
 <section><h2>Comment lire ces scénarios ?</h2>
-<p>Les trois hypothèses décrivent la réaction du CA total à une hausse du budget. Un rendement faible exige davantage de dépenses. Les barres comparent les suppléments de budget.</p>
+<p>La loi de puissance relie le budget au chiffre d’affaires du marché. Avec une élasticité de 0,6, une hausse de budget de 10 % donne environ 5,9 % de CA supplémentaire. Plus le budget augmente, moins chaque euro additionnel rapporte. Les deux autres scénarios montrent combien le résultat dépend de cette hypothèse.</p>
 <p>Ces simulations illustrent des rendements décroissants. Les coefficients sont des exemples, sans calibration sur votre historique. La plage affichée ne constitue ni une prévision ni un intervalle de confiance.</p>
-<details><summary>Voir le calcul</summary><p>CA attendu à budget constant = CA de référence × (1 + évolution attendue). Budget total = budget initial × (CA cible / CA attendu) puissance (1 / élasticité). Élasticités illustratives de 0,8, 0,6 et 0,4. Si l’objectif est déjà couvert, le budget reste inchangé. Montants arrondis à l’euro.</p>
+<details><summary>Voir le calcul</summary><p>CA attendu à budget constant = CA de référence × (1 + évolution attendue). Budget total = budget initial × (CA cible / CA attendu) puissance (1 / élasticité). Élasticités illustratives de 0,8, 0,6 et 0,4. Si l’objectif est déjà couvert, le budget reste inchangé. ROAS marginal sur la tranche = CA supplémentaire à générer par rapport au scénario à budget constant ÷ budget supplémentaire requis. Le calcul porte sur les ventes totales simulées du marché. Montants affichés à l’euro près.</p>
 <p>Le plafond de dépenses supplémentaires correspond au CA restant à générer × taux de contribution, moins les frais. Il préserve le montant de contribution par rapport au scénario à budget constant.</p></details></section>
 <section><h2>Quels canaux peuvent absorber cette hausse ?</h2><p>Reprenez votre objectif et les budgets simulés dans le planning. Confrontez-les à vos historiques par marché, par mois et par canal. Aucune valeur n’est transférée automatiquement.</p>
 <div class="row"><a class="cta" href="/planning/">Ouvrir le planning média →</a><a href="https://www.linkedin.com/in/gilbertmaury/" rel="noopener noreferrer" target="_blank">Étudier mon scénario avec Gilbert</a></div></section>
@@ -137,12 +137,31 @@ main :focus-visible{outline:3px solid #b25929;outline-offset:3px}main details{ma
   const gap=ca*Math.max(0,g-t)/100;
   const rows=[.8,.6,.4].map(e=>{
     const extra=spend*Math.expm1(Math.log1p(gap/base)/e);
-    return {extra,total:spend+extra,e};
+    return {extra,total:spend+extra,e,roas:extra > 0 ? gap/extra : null};
   });
   return {target,base,gap,rows};
 }
 const el=id=>document.getElementById(id);
 el('refine').onclick=()=>{el('extra').open=true;el('rate').focus()};
+function drawCurve(spend, base, scenario) {
+  const svg = el('responseCurve');
+  const box = el('curveBox');
+  const right = scenario.total * 1.12;
+  const top = base * (right / spend) ** scenario.e;
+  const px = budget => 34 + 346 * budget / right;
+  const py = budget => 127 - 113 * (base * (budget / spend) ** scenario.e) / top;
+  const path = Array.from({length: 101}, (_, i) => {
+    const budget = right * i / 100;
+    return (i ? 'L' : 'M') + px(budget).toFixed(2) + ' ' + py(budget).toFixed(2);
+  }).join(' ');
+  function marker(budget, label, offset) {
+    return '<circle cx="' + px(budget) + '" cy="' + py(budget) + '" r="4" fill="white"/>' +
+      '<text x="' + px(budget) + '" y="' + (py(budget) + offset) + '" text-anchor="end">' + label + '</text>';
+  }
+  svg.innerHTML = '<g fill="currentColor" font-size="12"><path d="M34 10V127H385" fill="none" stroke="currentColor" opacity=".6"/><path d="' + path + '" fill="none" stroke="#f2ae80" stroke-width="3"/>' +
+    marker(spend, 'Actuel', 19) + marker(scenario.total, 'Objectif', -8) + '</g>';
+  box.hidden = false;
+}
 function project(){
   const money=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
   const val=(id,fallback=NaN)=>{
@@ -152,7 +171,8 @@ function project(){
   const g=val('growth'),ca=val('revenue'),b=val('spend'),t=val('trend',0),r=val('rate'),f=val('fees',0);
   const put=(id,v)=>el(id).textContent=v;
   put('headline',Number.isFinite(g)?g.toLocaleString('fr-FR')+' %':'X %');
-  for(const key of ['target','range','gap','cases','note','margin'])put(key,'');
+  for(const key of ['target','range','plan','gap','cases','note','margin'])put(key,'');
+  el('curveBox').hidden=true;
   if(![g,ca,b,t].every(Number.isFinite)){
     put('target','Renseignez le CA et le budget positifs, puis la hausse visée (0 à 500 %).');
     put('gap','Vérifiez aussi l’évolution à budget constant (−99 à 500 %).');
@@ -164,7 +184,8 @@ function project(){
   put('target','Objectif de CA • '+money(target));
   put('gap','À budget constant, le CA attendu est de '+money(base)+' ('+t.toLocaleString('fr-FR')+' %). Il reste '+money(gap)+' à générer.');
   if(!gap){
-    put('range','Budget maintenu à '+money(b));
+    put('range','Sans objet');
+    put('plan','Budget maintenu à '+money(b)+'.');
     put('note','La tendance saisie couvre déjà votre objectif. Aucune hausse média nécessaire dans cette simulation.');
     put('margin','Aucun investissement additionnel à financer.');
     return;
@@ -174,11 +195,15 @@ function project(){
     put('note','Rapprochez les hypothèses ou travaillez par étapes dans le planning.');
     return;
   }
-  put('range',money(rows[0].total)+' à '+money(rows[2].total));
+  const central = rows[1];
+  const ratio = value => value.toLocaleString('fr-FR',{maximumFractionDigits:2, minimumFractionDigits:2});
+  put('range',ratio(central.roas)+' ×');
+  put('plan','Pour générer '+money(gap)+' de CA supplémentaire, le modèle prévoit '+money(central.extra)+' de média en plus, soit un budget total de '+money(central.total)+'.');
+  drawCurve(b,base,central);
   const usable=Number.isFinite(r)&&r>0&&Number.isFinite(f);
   const cap=gap*r/100-f;
-  el('cases').innerHTML=rows.map(({extra,total,e},i)=>
-    '<div class="case"><div class="row"><b>'+['Réponse forte','Réponse intermédiaire','Réponse faible'][i]+'</b><b>'+money(total)+'</b></div><small>+'+money(extra)+' de budget • '+((1.1**e-1)*100).toLocaleString('fr-FR',{maximumFractionDigits:1})+' % de CA pour +10 % de budget'+(usable?' • Variation de contribution après média et frais '+money(cap-extra):'')+'</small><div class="bar"><div style="width:'+100*extra/high+'%"></div></div></div>').join('');
+  el('cases').innerHTML=rows.map(({extra,total,e,roas},i)=>
+    '<div class="case"><div class="row"><b>'+['Réponse forte','Réponse intermédiaire','Réponse faible'][i]+'</b><b>'+money(total)+'</b></div><small>+'+money(extra)+' de budget • ROAS marginal '+ratio(roas)+' × • '+((1.1**e-1)*100).toLocaleString('fr-FR',{maximumFractionDigits:1})+' % de CA pour +10 % de budget'+(usable?' • Variation de contribution après média et frais '+money(cap-extra):'')+'</small><div class="bar"><div style="width:'+100*extra/high+'%"></div></div></div>').join('');
   put('note',rows[0].extra>b?'Même le scénario le plus favorable exige plus du double du budget initial. Vérifiez la capacité des canaux avant de retenir un montant.':'Budgets totaux simulés, selon trois hypothèses illustratives de rendement.');
   const n=rows.filter(x=>x.extra<=cap).length;
   put('margin',usable?(cap<0?'Les frais dépassent déjà la contribution supplémentaire de '+money(-cap)+'.':'Pour maintenir votre contribution, vous pouvez investir jusqu’à '+money(cap)+' de plus. '+['Aucun des trois scénarios ne respecte ce plafond.','Seule la réponse forte respecte ce plafond.','Les réponses forte et intermédiaire respectent ce plafond.','Les trois scénarios respectent ce plafond.'][n]):'Indiquez votre taux de contribution avant média (plus de 0 à 100 %) et vérifiez les frais pour connaître votre plafond de dépenses.');
