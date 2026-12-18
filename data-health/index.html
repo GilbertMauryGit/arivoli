@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Data Health · Arivoli</title>
   <style>
@@ -50,9 +50,16 @@ main .eyebrow{font:700 .8rem/1.5 system-ui,sans-serif;letter-spacing:.13em;text-
 main :focus-visible{outline:3px solid #b25929;outline-offset:3px}main details{margin-block:1rem}main summary{cursor:pointer;font-weight:650}main article{min-width:0}main section{overflow-wrap:anywhere}main .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem}main button:disabled{opacity:.5}
 @media(max-width:620px){main{width:92%}main h1{font-size:2.28rem}main button{font-size:.87rem}main input,main select{font-size:16px}}@media print{main{width:100%;padding:0}main section.hero,main .hero p,main .hero h2,main .hero strong,main .case small{background:white;color:black}button,main .related{display:none!important}}
 </style><link rel="icon" type="image/svg+xml" href="/assets/arivoli.svg">
+<link rel="stylesheet" href="/assets/navigation.css">
+<script defer src="/assets/navigation.js"></script>
 </head>
-<body><div class="ar-nav" role="navigation" aria-label="Outils Arivoli"><a href="/" class="ar-logo"><img src="/assets/arivoli.svg" alt="">arivoli</a><div class="ar-links"><a href="/tracking-health/">Tracking Health</a><a href="/data-health/" aria-current="page">Data Health</a><a href="/growth-check/">Growth Check</a><a href="/planning/">Planning</a><a href="/demo/">Arbitrage</a><a href="/insights/">Insights</a></div><a class="ar-talk" href="https://www.linkedin.com/in/gilbertmaury/">Parler à Gilbert</a></div>
-  <main>
+<body>
+<a class="site-skip" href="#contenu">Aller au contenu</a>
+<header class="site-menu"><a class="site-brand" href="/" aria-label="Arivoli · Accueil"><img src="/assets/arivoli.svg" alt="" width="34" height="34">arivoli</a>
+<nav aria-label="Navigation principale"><a href="/">Accueil</a><a href="/priorites.html">Méthodes</a><a href="/insights/">Insights</a>
+<details><summary class="active-section">Outils</summary><div class="site-panel"><a href="/#diagnostics">Tous les outils</a><a href="/tracking-health/">Tracking Health</a><a href="/data-health/" aria-current="page">Data Health</a><a href="/growth-check/">Growth Check</a><a href="/planning/">Planning</a><a href="/demo/">Arbitrage</a></div></details>
+<a href="/gilbert-maury.html">Gilbert Maury</a><a href="https://www.linkedin.com/in/gilbertmaury/">LinkedIn</a></nav></header>
+  <main id="contenu" tabindex="-1">
     <p class="eyebrow">Data Health · Nomenclature</p>
 <h1>Vos campagnes sont-elles reconnaissables dans GA4 ?</h1>
 <p>Retrouvez les écarts entre les UTM de vos visites et les noms de vos campagnes, groupes et annonces. Utilisez des exports de la même période et du même périmètre, sans données personnelles.</p>

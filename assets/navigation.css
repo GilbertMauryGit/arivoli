@@ -1,0 +1,26 @@
+/* Navigation du site, partagée par les contenus et les outils. */
+.site-menu { position:relative; z-index:20; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.3rem 1rem; margin:0; padding:.45rem max(4%,calc((100% - 1180px)/2)); border:0; border-bottom:1px solid #d5c7d7; background:#f8f5ee; color:#490e60; font:600 1rem/1.45 system-ui,sans-serif; text-align:start; }
+.site-menu *, .site-menu { box-sizing:border-box; }
+.site-menu nav { display:flex; align-items:center; flex-wrap:wrap; gap:.1rem .25rem; margin:0; padding:0; }
+.site-menu a,.site-menu summary { display:inline-flex; align-items:center; gap:.45rem; min-height:44px; margin:0; padding:.45rem .65rem; border:0; border-radius:.35rem; background:transparent; color:inherit; font:inherit; text-decoration:none; cursor:pointer; }
+.site-menu .site-brand { padding-inline:0 .4rem; font:700 2rem/1 Georgia,serif; letter-spacing:-.07em; }
+.site-brand img { width:34px; height:34px; }
+.site-menu a:hover,.site-menu summary:hover,.site-menu [aria-current],.site-menu .active-section { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.24em; }
+.site-menu :is(a,summary):focus-visible,.site-skip:focus { outline:3px solid #490e60; outline-offset:1px; background:#fff; }
+.site-menu details { position:relative; margin:0; padding:0; border:0; background:none; box-shadow:none; }
+.site-menu summary { list-style:none; }
+.site-menu summary::-webkit-details-marker { display:none; }
+.site-menu summary::after { content:""; width:.45em; height:.45em; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-.1em) rotate(45deg); }
+.site-menu details[open] summary::after { transform:translateY(.12em) rotate(225deg); }
+.site-panel { position:absolute; inset:auto 0 auto auto; top:100%; min-width:max-content; padding:.4rem; background:#fffdfa; border:1px solid #d5c7d7; border-radius:.6rem; box-shadow:0 .4rem 1.5rem #490e6020; }
+.site-menu .site-panel a { display:flex; }
+.site-skip { position:absolute; z-index:100; inset:.5rem auto auto .5rem; transform:translateY(-200%); padding:.65rem; color:#490e60; }
+.site-skip:focus { transform:none; }
+@media(max-width:850px) {
+  .site-menu { display:block; padding:.35rem 4%; }
+  .site-menu nav { gap:0; }
+  .site-menu nav :is(a,summary) { font-size:.94rem; padding-inline:.55rem; }
+  .site-menu details { position:static; }
+  .site-panel { inset:100% 4% auto; min-width:0; }
+}
+@media print { .site-menu,.site-skip { display:none; } }

@@ -14,22 +14,16 @@
     .audit-frame { display: block; width: 100%; height: 85vh; height: 85svh; border: 0; }
     footer nav { gap: .7rem 1.4rem; }
   </style>
+<link rel="stylesheet" href="/assets/navigation.css">
+<script defer src="/assets/navigation.js"></script>
 </head>
 <body>
-  <a class="skip" href="#audit">Aller à l’audit</a>
-  <header>
-    <div class="wrap bar">
-      <a class="brand" href="/" aria-label="Arivoli, accueil"><img src="/assets/arivoli.svg" width="40" height="40" alt="">arivoli</a>
-      <nav aria-label="Navigation principale">
-        <a href="/">Accueil</a>
-        <a href="/priorites.html">Méthodes</a>
-        <a href="/insights/">Insights</a>
-        <a href="/gilbert-maury.html">Gilbert Maury</a>
-        <a href="/#diagnostics">Outils</a>
-      </nav>
-    </div>
-  </header>
-  <main id="audit">
+<a class="site-skip" href="#audit">Aller au contenu</a>
+<header class="site-menu"><a class="site-brand" href="/" aria-label="Arivoli · Accueil"><img src="/assets/arivoli.svg" alt="" width="34" height="34">arivoli</a>
+<nav aria-label="Navigation principale"><a href="/">Accueil</a><a href="/priorites.html">Méthodes</a><a href="/insights/">Insights</a>
+<details><summary class="active-section">Outils</summary><div class="site-panel"><a href="/#diagnostics">Tous les outils</a><a href="/tracking-health/" aria-current="page">Tracking Health</a><a href="/data-health/">Data Health</a><a href="/growth-check/">Growth Check</a><a href="/planning/">Planning</a><a href="/demo/">Arbitrage</a></div></details>
+<a href="/gilbert-maury.html">Gilbert Maury</a><a href="https://www.linkedin.com/in/gilbertmaury/">LinkedIn</a></nav></header>
+  <main id="audit" tabindex="-1">
     <div class="wrap audit-tools">
       <h1>Tracking Health</h1>
       <a href="https://arivoli-audit-tag.ai.studio/" target="_blank" rel="noopener">Ouvrir l’audit dans un nouvel onglet</a>
